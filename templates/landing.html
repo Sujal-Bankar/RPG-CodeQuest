@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CodeQuest — Enter the Dungeon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg0: #040106;
+  --bg1: #0c0210;
+  --fire: #ff3d00;
+  --gold: #ffd000;
+  --ember: #ff7c00;
+  --crimson: #c0001a;
+  --text: rgba(255,255,255,.93);
+  --muted: rgba(255,200,150,.65);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: hidden; font-family: 'Rajdhani', sans-serif; color: var(--text); background: var(--bg0); }
+
+/* BG */
+.bg {
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% -5%, rgba(255,60,0,.22), transparent 70%),
+    radial-gradient(ellipse 700px 400px at 10% 60%, rgba(180,0,30,.18), transparent 65%),
+    radial-gradient(ellipse 700px 400px at 90% 70%, rgba(255,130,0,.12), transparent 65%),
+    linear-gradient(180deg, #0c0210, #040106 60%);
+}
+.grid-overlay {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,80,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,80,0,.06) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridDrift 20s linear infinite;
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black, transparent);
+}
+@keyframes gridDrift { to { transform: translate(50px, 50px); } }
+
+/* EMBERS */
+.embers { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ember {
+  position: absolute; border-radius: 50%; background: var(--gold);
+  box-shadow: 0 0 8px 2px rgba(255,180,0,.8);
+  animation: floatUp linear infinite; opacity: 0;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  10%  { opacity: 1; }
+  80%  { opacity: .7; }
+  100% { transform: translateY(-110vh) translateX(var(--drift)) scale(.3); opacity: 0; }
+}
+
+/* LAYOUT */
+.page {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 520px 1fr;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  padding: 40px 24px;
+  gap: 0;
+}
+
+/* HERO COLUMN (left) */
+.hero-col {
+  grid-column: 1;
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 520px;
+  animation: heroEntry 1.2s ease .2s both;
+}
+.hero-img {
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 40px rgba(255,160,0,.55)) drop-shadow(0 0 80px rgba(255,80,0,.3));
+  animation: heroFloat 4s ease-in-out infinite;
+}
+@keyframes heroFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+@keyframes heroEntry {
+  from { opacity: 0; transform: translateX(-40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* VILLAIN COLUMN (right) */
+.villain-col {
+  grid-column: 3;
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 520px;
+  animation: villainEntry 1.2s ease .2s both;
+}
+.villain-img {
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 40px rgba(255,40,0,.6)) drop-shadow(0 0 80px rgba(180,0,0,.4));
+  animation: villainFloat 4.5s ease-in-out infinite .8s;
+}
+@keyframes villainFloat {
+  0%,100% { transform: translateY(0) scaleX(-1); }
+  50%      { transform: translateY(-10px) scaleX(-1); }
+}
+@keyframes villainEntry {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* VS BADGE */
+.vs-badge {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 28px; font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(255,200,0,.8), 0 0 60px rgba(255,100,0,.5);
+  border: 2px solid rgba(255,180,0,.3);
+  border-radius: 50%;
+  width: 60px; height: 60px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(6px);
+  animation: vsPulse 2s ease-in-out infinite;
+  z-index: 10;
+  pointer-events: none;
+}
+@keyframes vsPulse {
+  0%,100% { box-shadow: 0 0 20px rgba(255,160,0,.4); }
+  50%      { box-shadow: 0 0 40px rgba(255,160,0,.8), 0 0 80px rgba(255,80,0,.3); }
+}
+
+/* CENTER COLUMN */
+.center-col {
+  grid-column: 2;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  padding: 0 20px;
+  position: relative;
+}
+
+.top-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid rgba(255,120,0,.3);
+  padding: 6px 18px; border-radius: 999px;
+  background: rgba(255,60,0,.08); backdrop-filter: blur(6px);
+  margin-bottom: 24px;
+  animation: fadeSlideDown .8s ease both;
+}
+
+.logo-icon {
+  width: 72px; height: 72px;
+  margin: 0 auto 16px;
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.logo-icon::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: 22px;
+  background: linear-gradient(135deg, var(--fire), var(--gold));
+  box-shadow: 0 0 40px rgba(255,80,0,.55), 0 0 80px rgba(255,40,0,.25);
+  animation: logoPulse 2.5s ease-in-out infinite;
+}
+.logo-icon .icon-inner { position: relative; z-index: 1; font-size: 38px; line-height: 1; }
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 0 40px rgba(255,80,0,.55), 0 0 80px rgba(255,40,0,.25); }
+  50%      { box-shadow: 0 0 60px rgba(255,80,0,.75), 0 0 120px rgba(255,40,0,.4); }
+}
+
+.game-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 900; line-height: .95; letter-spacing: -1px;
+  background: linear-gradient(160deg, #fff 15%, var(--gold) 45%, var(--ember) 75%, var(--crimson));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 4px 30px rgba(255,100,0,.5));
+  animation: fadeSlideDown 1s ease .1s both;
+}
+.game-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 13px; letter-spacing: 5px; color: var(--muted);
+  margin-top: 8px; text-transform: uppercase;
+  animation: fadeSlideDown 1s ease .15s both;
+}
+
+.rune-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; width: 100%;
+  animation: fadeIn 1.2s ease .4s both;
+}
+.rune-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,130,0,.5)); }
+.rune-line.right { background: linear-gradient(90deg, rgba(255,130,0,.5), transparent); }
+.rune-symbol { font-size: 18px; color: var(--gold); text-shadow: 0 0 20px rgba(255,200,0,.7); animation: spinSlow 8s linear infinite; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+
+.desc-block {
+  margin-bottom: 20px;
+  animation: fadeSlideUp 1s ease .3s both;
+}
+.desc-block p {
+  font-size: clamp(13px, 1.6vw, 16px); line-height: 1.65;
+  color: rgba(255,210,170,.8); font-weight: 500;
+}
+
+.features {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin-bottom: 24px;
+  animation: fadeSlideUp 1s ease .4s both;
+}
+.feat {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px;
+  border: 1px solid rgba(255,120,0,.25);
+  background: rgba(255,60,0,.08); backdrop-filter: blur(8px);
+  font-size: 12px; font-weight: 600; letter-spacing: .4px;
+  color: rgba(255,200,150,.85);
+  transition: border-color .2s, background .2s;
+}
+.feat:hover { border-color: rgba(255,160,0,.5); background: rgba(255,60,0,.15); }
+
+.stats-row {
+  display: flex; gap: 0;
+  border: 1px solid rgba(255,120,0,.15);
+  border-radius: 18px; overflow: hidden;
+  width: 100%; margin-bottom: 24px;
+  animation: fadeSlideUp 1s ease .38s both;
+}
+.stat-item {
+  flex: 1; text-align: center; padding: 12px 8px;
+  border-right: 1px solid rgba(255,120,0,.12);
+  background: rgba(255,40,0,.04);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num { font-family: 'Cinzel Decorative', serif; font-size: 20px; font-weight: 700; color: var(--gold); text-shadow: 0 0 16px rgba(255,200,0,.4); display: block; }
+.stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-family: 'Cinzel', serif; margin-top: 2px; display: block; }
+
+/* CTA */
+.cta-group {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: 100%;
+  animation: fadeSlideUp 1s ease .5s both;
+}
+.btn-play {
+  width: 100%; padding: 16px 32px;
+  border: none; border-radius: 16px;
+  font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #ff3d00, #ff8c00, #ffd000);
+  color: #1a0500;
+  box-shadow: 0 8px 40px rgba(255,80,0,.45);
+  transition: transform .15s, box-shadow .15s;
+}
+.btn-play::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+  animation: sheen 2.5s ease infinite;
+}
+@keyframes sheen { 0%{ left:-100%; } 40%,100%{ left:150%; } }
+.btn-play:hover { transform: translateY(-3px); box-shadow: 0 14px 50px rgba(255,80,0,.6); }
+.btn-row { display: flex; gap: 10px; width: 100%; }
+.btn-ghost {
+  flex: 1; padding: 12px 16px;
+  border: 1px solid rgba(255,120,0,.35); border-radius: 14px;
+  background: rgba(255,60,0,.08); backdrop-filter: blur(8px);
+  color: rgba(255,200,150,.9);
+  font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+  transition: border-color .18s, background .18s, transform .15s;
+}
+.btn-ghost:hover { border-color: rgba(255,180,0,.6); background: rgba(255,60,0,.16); transform: translateY(-2px); }
+
+.guest-note {
+  margin-top: 12px; font-size: 12px;
+  color: rgba(255,180,100,.45); letter-spacing: .4px; font-weight: 500;
+  animation: fadeIn 1.2s ease .8s both;
+}
+
+/* MODAL */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.75); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease; padding: 24px;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: linear-gradient(160deg, rgba(30,8,4,.98), rgba(15,3,20,.98));
+  border: 1px solid rgba(255,120,0,.3); border-radius: 28px;
+  padding: 36px 32px; width: 100%; max-width: 440px;
+  box-shadow: 0 40px 100px rgba(0,0,0,.7);
+  transform: translateY(20px); transition: transform .3s ease; position: relative;
+}
+.modal-backdrop.open .modal { transform: translateY(0); }
+.modal-title {
+  font-family: 'Cinzel Decorative', serif; font-size: 22px; font-weight: 700;
+  text-align: center; margin-bottom: 6px;
+  background: linear-gradient(135deg, #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.modal-subtitle { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+.tab-row { display: flex; border-radius: 14px; border: 1px solid rgba(255,120,0,.2); overflow: hidden; margin-bottom: 24px; }
+.tab-btn {
+  flex: 1; padding: 10px; background: transparent; border: none;
+  color: var(--muted); font-family: 'Rajdhani', sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.tab-btn.active { background: linear-gradient(135deg, rgba(255,61,0,.35), rgba(255,160,0,.15)); color: var(--gold); }
+.field-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+.field-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,160,80,.6); margin-bottom: 4px; display: block; font-family: 'Cinzel', serif; }
+.field-input {
+  width: 100%; padding: 13px 16px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,120,0,.2); border-radius: 14px;
+  color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 500;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.field-input:focus { border-color: rgba(255,180,0,.5); box-shadow: 0 0 0 3px rgba(255,120,0,.1); }
+.field-input::placeholder { color: rgba(255,200,150,.25); }
+.btn-modal-submit {
+  width: 100%; padding: 15px; border: none; border-radius: 16px;
+  background: linear-gradient(135deg, #ff3d00, #ff8c00, #ffd000);
+  color: #1a0500; font-family: 'Cinzel', serif; font-size: 15px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 8px 30px rgba(255,80,0,.4); transition: transform .15s, box-shadow .15s; margin-top: 4px;
+}
+.btn-modal-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,80,0,.55); }
+.modal-close {
+  position: absolute; top: 16px; right: 16px;
+  width: 36px; height: 36px; background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1); border-radius: 10px;
+  color: var(--muted); font-size: 18px; cursor: pointer;
+  display: grid; place-items: center; transition: background .2s, color .2s;
+  font-family: sans-serif; font-weight: 300;
+}
+.modal-close:hover { background: rgba(255,60,0,.2); color: var(--text); }
+.modal-or { text-align: center; font-size: 13px; color: rgba(255,180,100,.35); margin: 16px 0; letter-spacing: 2px; }
+.btn-guest {
+  width: 100%; padding: 12px; background: transparent;
+  border: 1px dashed rgba(255,120,0,.25); border-radius: 14px;
+  color: rgba(255,180,100,.55); font-family: 'Rajdhani', sans-serif;
+  font-size: 14px; font-weight: 600; letter-spacing: 1px; cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.btn-guest:hover { border-color: rgba(255,180,0,.4); color: rgba(255,200,150,.8); background: rgba(255,60,0,.06); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+#toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+  z-index: 9999; background: rgba(20,5,0,.95);
+  border: 1px solid rgba(255,120,0,.4); border-radius: 16px;
+  padding: 12px 22px; font-family: 'Rajdhani', sans-serif;
+  font-size: 15px; font-weight: 600; color: rgba(255,210,150,.9);
+  box-shadow: 0 8px 40px rgba(0,0,0,.5); pointer-events: none;
+  display: none; white-space: nowrap;
+}
+
+@keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeSlideUp   { from { opacity: 0; transform: translateY(24px);  } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn        { from { opacity: 0; } to { opacity: 1; } }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; }
+  .hero-col, .villain-col { display: none; }
+  .center-col { grid-column: 1; padding: 0; width: 100%; max-width: 480px; }
+  .vs-badge { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="grid-overlay"></div>
+<div class="embers" id="embers"></div>
+
+<div class="page">
+
+  <!-- HERO (left) -->
+  <div class="hero-col">
+    <img class="hero-img" src="/assets/victorygirl.png" alt="Hero"/>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-col">
+    <div class="top-badge">⚔ Season I — The Dungeon Begins ⚔</div>
+
+    <div class="logo-icon">
+      <div class="icon-inner">🔥</div>
+    </div>
+    <div class="game-title">CodeQuest</div>
+    <div class="game-sub">RPG Coding Trainer</div>
+
+    <div class="rune-divider">
+      <div class="rune-line"></div>
+      <div class="rune-symbol">✦</div>
+      <div class="rune-line right"></div>
+    </div>
+
+    <div class="desc-block">
+      <p>Enter a world where <strong style="color:var(--gold)">code is your weapon</strong>. Battle enemies through Python challenges, earn XP, unlock skills, and climb the leaderboard.</p>
+    </div>
+
+    <div class="features">
+      <div class="feat">🗡️ Battle Dungeons</div>
+      <div class="feat">🐍 Python Challenges</div>
+      <div class="feat">✨ Earn XP & Coins</div>
+      <div class="feat">🏆 Leaderboard</div>
+      <div class="feat">🔓 Unlock Skills</div>
+      <div class="feat">🎮 Guest Mode</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Dungeons</span></div>
+      <div class="stat-item"><span class="stat-num">10</span><span class="stat-label">Challenges</span></div>
+      <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Enemies</span></div>
+      <div class="stat-item"><span class="stat-num">∞</span><span class="stat-label">Glory</span></div>
+    </div>
+
+    <div class="cta-group">
+      <button class="btn-play" onclick="openModal('login')">⚔ &nbsp;Enter the Dungeon</button>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="openModal('login')">Login</button>
+        <button class="btn-ghost" onclick="openModal('register')">Register</button>
+      </div>
+    </div>
+    <p class="guest-note">🕯 No account? Play Level 1 as a Guest — no login required.</p>
+  </div>
+
+  <!-- VILLAIN (right) -->
+  <div class="villain-col">
+    <img class="villain-img" src="/assets/villanimage.png" alt="Villain"/>
+  </div>
+
+
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authBackdrop" onclick="backdropClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">CodeQuest</div>
+    <div class="modal-subtitle" id="modalSub">Enter your credentials to continue</div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Login</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="tab-panel active" id="panelLogin">
+      <div class="field-group">
+        <div>
+          <label class="field-label">Email</label>
+          <input class="field-input" type="email" id="loginEmail" placeholder="hero@dungeon.io"/>
+        </div>
+        <div>
+          <label class="field-label">Password</label>
+          <input class="field-input" type="password" id="loginPassword" placeholder="••••••••"/>
+        </div>
+      </div>
+      <button class="btn-modal-submit" onclick="handleLogin()">⚔ Enter the Dungeon</button>
+      <div class="modal-or">— or —</div>
+      <button class="btn-guest" onclick="playAsGuest()">🕯 Continue as Guest (Level 1 only)</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="tab-panel" id="panelRegister">
+      <div class="field-group">
+        <div>
+          <label class="field-label">Name</label>
+          <input class="field-input" type="text" id="regName" placeholder="Your hero name"/>
+        </div>
+        <div>
+          <label class="field-label">Email</label>
+          <input class="field-input" type="email" id="regEmail" placeholder="hero@dungeon.io"/>
+        </div>
+        <div>
+          <label class="field-label">Phone (optional)</label>
+          <input class="field-input" type="tel" id="regPhone" placeholder="+91 00000 00000"/>
+        </div>
+        <div>
+          <label class="field-label">Password</label>
+          <input class="field-input" type="password" id="regPassword" placeholder="Min 6 characters"/>
+        </div>
+      </div>
+      <button class="btn-modal-submit" onclick="handleRegister()">🔥 Create Account & Enter</button>
+      <div class="modal-or">— or —</div>
+      <button class="btn-guest" onclick="playAsGuest()">🕯 Continue as Guest (Level 1 only)</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDmt0_nS_CJyVhVD_iiFAHmjw2HIyarGyI",
+    authDomain: "code-quest-51d05.firebaseapp.com",
+    databaseURL: "https://code-quest-51d05-default-rtdb.firebaseio.com",
+    projectId: "code-quest-51d05",
+    storageBucket: "code-quest-51d05.firebasestorage.app",
+    messagingSenderId: "950336106789",
+    appId: "1:950336106789:web:d8731f412f01569609aacc"
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getDatabase(app);
+
+  window.__FIREBASE__ = { auth, db, ref, set, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged };
+
+  // If already logged in, go straight to game
+  onAuthStateChanged(auth, user => {
+    if(user) window.location.href = '/game';
+  });
+</script>
+
+<script>
+// Embers
+(function(){
+  const c = document.getElementById('embers');
+  for(let i=0;i<40;i++){
+    const e = document.createElement('div');
+    e.className = 'ember';
+    const s = Math.random()*3+1.5;
+    e.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*-20}%;width:${s}px;height:${s}px;--drift:${(Math.random()-.5)*120}px;animation-duration:${6+Math.random()*10}s;animation-delay:${Math.random()*10}s;`;
+    if(Math.random()>.5){ e.style.background='#ff6000'; e.style.boxShadow='0 0 8px 2px rgba(255,80,0,.8)'; }
+    c.appendChild(e);
+  }
+})();
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.style.display='none',2500);
+}
+
+function openModal(tab){
+  switchTab(tab||'login');
+  document.getElementById('authBackdrop').classList.add('open');
+}
+function closeModal(){ document.getElementById('authBackdrop').classList.remove('open'); }
+function backdropClick(e){ if(e.target===document.getElementById('authBackdrop')) closeModal(); }
+
+function switchTab(tab){
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  document.getElementById('panelLogin').classList.toggle('active', tab==='login');
+  document.getElementById('panelRegister').classList.toggle('active', tab==='register');
+  document.getElementById('modalSub').textContent = tab==='login' ? 'Welcome back, adventurer.' : 'Create your hero account.';
+}
+
+function playAsGuest(){
+  closeModal();
+  toast('🕯 Entering as Guest — Level 1 unlocked!');
+  setTimeout(()=> window.location.href='/game', 900);
+}
+
+// ── Wait for Firebase to be ready ──
+function waitForFB(cb){
+  if(window.__FIREBASE__){ cb(); return; }
+  const t = setInterval(()=>{ if(window.__FIREBASE__){ clearInterval(t); cb(); } }, 50);
+}
+
+async function handleLogin(){
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  if(!email||!password){ toast('⚠️ Fill in email and password.'); return; }
+  waitForFB(async ()=>{
+    try{
+      const { auth, signInWithEmailAndPassword } = window.__FIREBASE__;
+      await signInWithEmailAndPassword(auth, email, password);
+      toast('⚔ Welcome back! Loading dungeon…');
+      setTimeout(()=> window.location.href='/game', 900);
+    }catch(err){
+      const msg = err.code === 'auth/invalid-credential' ? 'Invalid email or password.' : (err.message || 'Login failed.');
+      toast('❌ '+msg);
+    }
+  });
+}
+
+async function handleRegister(){
+  const name     = document.getElementById('regName').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const phone    = document.getElementById('regPhone').value.trim();
+  const password = document.getElementById('regPassword').value.trim();
+  if(!name||!email||!password){ toast('⚠️ Name, email and password are required.'); return; }
+  if(password.length<6){ toast('⚠️ Password must be at least 6 characters.'); return; }
+  waitForFB(async ()=>{
+    try{
+      const { auth, db, createUserWithEmailAndPassword, ref, set } = window.__FIREBASE__;
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const uid  = cred.user.uid;
+      // Save profile to Firebase RTDB (same structure index.html expects)
+      await set(ref(db, `users/${uid}/profile`), { name, email, phone, createdAt: Date.now() });
+      await set(ref(db, `users/${uid}/progress`), { xp:0, coins:0, power:50, unlockedLevel:1, completed:[] });
+      toast('🔥 Account created! Entering dungeon…');
+      setTimeout(()=> window.location.href='/game', 900);
+    }catch(err){
+      const msg = err.code === 'auth/email-already-in-use' ? 'Email already registered.' : (err.message || 'Registration failed.');
+      toast('❌ '+msg);
+    }
+  });
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.getElementById('authBackdrop').classList.contains('open')){
+    document.getElementById('panelLogin').classList.contains('active') ? handleLogin() : handleRegister();
+  }
+});
+</script>
+</body>
+</html>
