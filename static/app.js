@@ -154,7 +154,7 @@ function updateTimerUI(){
 }
 
 // ── HINTS ──────────────────────────────────────────────────
-const HINT_COST=5;
+const HINT_COST=9;
 function buyHint(card,challenge){
   if(!state.user)return;
   if(state.user.coins<HINT_COST){richToast('💸','Not enough coins',`Need ${HINT_COST} coins. You have ${state.user.coins}.`);return;}
@@ -170,23 +170,116 @@ function buyHint(card,challenge){
 
 // ── DAILY CHALLENGE ────────────────────────────────────────
 function todayStr(){return new Date().toISOString().slice(0,10);}
-function isDailyDone(){try{return localStorage.getItem(DAILY_KEY)===todayStr();}catch(e){return false;}}
-function markDailyDone(){try{localStorage.setItem(DAILY_KEY,todayStr());}catch(e){}state.dailyDone=true;updateDailyBadge();}
+function isDailyDone(){
+  if(!state.user?.logged_in) return false;
+  try{
+    // Check server-stored date from backend
+    const serverDate=state.user.daily_challenge_done||"";
+    return serverDate===todayStr();
+  }catch(e){return false;}
+}
+function markDailyDone(){
+  if(!state.user?.logged_in) return;
+  try{
+    // Update local state with today's date
+    state.user.daily_challenge_done=todayStr();
+    localStorage.setItem(DAILY_KEY,todayStr());
+    state.dailyDone=true;
+    updateDailyBadge();
+  }catch(e){}
+}
 function updateDailyBadge(){const b=$('#dailyBadge');if(b)b.style.display=isDailyDone()?'none':'';}
 
-const DAILY_QUESTIONS=[
-  {title:'Sunday Sprint',    prompt:"console.log([...'hello'].length);",   type:'predict',answer:'5',     xpBonus:40,coinBonus:20},
-  {title:'Monday Mission',   prompt:"console.log(0.1+0.2===0.3);",          type:'predict',answer:'false', xpBonus:40,coinBonus:20},
-  {title:'Tuesday Trial',    prompt:'Which creates a unique-value array?',   type:'mcq',options:['Array.unique()','[...new Set(arr)]','arr.dedup()','arr.filter()'],answerIndex:1,xpBonus:40,coinBonus:20},
-  {title:'Wednesday War',    prompt:"const f=()=>{};\nconsole.log(typeof f);",type:'predict',answer:'function',xpBonus:45,coinBonus:22},
-  {title:'Thursday Thunder', prompt:"console.log(!!null);",                   type:'predict',answer:'false', xpBonus:45,coinBonus:22},
-  {title:'Friday Fire',      prompt:'Which loop iterates over object KEYS?',  type:'mcq',options:['for...of','forEach','for...in','while'],answerIndex:2,xpBonus:50,coinBonus:25},
-  {title:'Saturday Showdown',prompt:"console.log([1,2,3].reverse()[0]);",     type:'predict',answer:'3',     xpBonus:50,coinBonus:25},
+// Multiple weeks of daily questions for variety
+const DAILY_QUESTIONS_WEEKS=[
+  // WEEK 1
+  [
+    {title:'Sunday Sprint',    prompt:"console.log([...'hello'].length);",   type:'predict',answer:'5',     xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(0.1+0.2===0.3);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'Which creates a unique-value array?',   type:'mcq',options:['Array.unique()','[...new Set(arr)]','arr.dedup()','arr.filter()'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"const f=()=>{};\nconsole.log(typeof f);",type:'predict',answer:'function',xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(!!null);",                   type:'predict',answer:'false', xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which loop iterates over object KEYS?',  type:'mcq',options:['for...of','forEach','for...in','while'],answerIndex:2,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log([1,2,3].reverse()[0]);",     type:'predict',answer:'3',     xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 2
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(typeof []);",               type:'predict',answer:'object',xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(Boolean(0));",              type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .map() return?',              type:'mcq',options:['A number','A new array','undefined','null'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"console.log('5' - 2);",                 type:'predict',answer:'3',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(null == undefined);",       type:'predict',answer:'true',  xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which keyword creates block scope?',    type:'mcq',options:['var','function','let','function*'],answerIndex:2,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log('hello'.toUpperCase());",   type:'predict',answer:'HELLO', xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 3
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(10 % 3);",                 type:'predict',answer:'1',     xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(!!'');",                    type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .filter() do?',               type:'mcq',options:['Changes items','Removes items','Returns new array with items that pass test','All of above'],answerIndex:2,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"const x = {a:1}; console.log(x.a);",   type:'predict',answer:'1',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(typeof undefined);",        type:'predict',answer:'undefined',xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which returns the array length?',       type:'mcq',options:['.size','.length','.count','.width'],answerIndex:1,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log([1,2,3].join(','));",       type:'predict',answer:'1,2,3', xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 4
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(true && false);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(2 ** 3);",                  type:'predict',answer:'8',     xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .reduce() do?',               type:'mcq',options:['Filters array','Transforms to single value','Maps each item','Sorts array'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"console.log([1,2,3][1]);",              type:'predict',answer:'2',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log('3' + 2);",                 type:'predict',answer:'32',    xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which method removes first item?',      type:'mcq',options:['.pop()','.shift()','.slice()','.splice()'],answerIndex:1,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log(parseInt('42'));",          type:'predict',answer:'42',    xpBonus:50,coinBonus:50},
+  ],
 ];
 
-function getDailyQuestion(){return DAILY_QUESTIONS[new Date().getDay()];}
+// Query bank for random daily questions per user
+const DAILY_QUESTION_POOL=[
+  {title:'Quick Test 1',    prompt:"console.log([...'hello'].length);",   type:'predict',answer:'5',     xpBonus:40,coinBonus:50},
+  {title:'Quick Test 2',    prompt:"console.log(0.1+0.2===0.3);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 3',    prompt:'Which creates a unique-value array?',   type:'mcq',options:['Array.unique()','[...new Set(arr)]','arr.dedup()','arr.filter()'],answerIndex:1,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 4',    prompt:"const f=()=>{};\nconsole.log(typeof f);",type:'predict',answer:'function',xpBonus:45,coinBonus:50},
+  {title:'Quick Test 5',    prompt:"console.log(!!null);",                   type:'predict',answer:'false', xpBonus:45,coinBonus:50},
+  {title:'Quick Test 6',    prompt:'Which loop iterates over object KEYS?',  type:'mcq',options:['for...of','forEach','for...in','while'],answerIndex:2,xpBonus:50,coinBonus:50},
+  {title:'Quick Test 7',    prompt:"console.log([1,2,3].reverse()[0]);",     type:'predict',answer:'3',     xpBonus:50,coinBonus:50},
+  {title:'Quick Test 8',    prompt:"console.log(typeof []);",               type:'predict',answer:'object',xpBonus:40,coinBonus:50},
+  {title:'Quick Test 9',    prompt:"console.log(Boolean(0));",              type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 10',   prompt:'What does .map() return?',              type:'mcq',options:['A number','A new array','undefined','null'],answerIndex:1,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 11',   prompt:"console.log('5' - 2);",                 type:'predict',answer:'3',     xpBonus:45,coinBonus:50},
+  {title:'Quick Test 12',   prompt:"console.log(null == undefined);",       type:'predict',answer:'true',  xpBonus:45,coinBonus:50},
+  {title:'Quick Test 13',   prompt:'Which keyword creates block scope?',    type:'mcq',options:['var','function','let','function*'],answerIndex:2,xpBonus:50,coinBonus:50},
+  {title:'Quick Test 14',   prompt:"console.log('hello'.toUpperCase());",   type:'predict',answer:'HELLO', xpBonus:50,coinBonus:50},
+  {title:'Quick Test 15',   prompt:"console.log(10 % 3);",                 type:'predict',answer:'1',     xpBonus:40,coinBonus:50},
+  {title:'Quick Test 16',   prompt:"console.log(!!'');",                    type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 17',   prompt:'What does .filter() do?',               type:'mcq',options:['Changes items','Removes items','Returns new array with items that pass test','All of above'],answerIndex:2,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 18',   prompt:"const x = {a:1}; console.log(x.a);",   type:'predict',answer:'1',     xpBonus:45,coinBonus:50},
+  {title:'Quick Test 19',   prompt:"console.log(typeof undefined);",        type:'predict',answer:'undefined',xpBonus:45,coinBonus:50},
+  {title:'Quick Test 20',   prompt:'Which returns the array length?',       type:'mcq',options:['.size','.length','.count','.width'],answerIndex:1,xpBonus:50,coinBonus:50},
+];
+
+function getDailyQuestion(){
+  // Generate seeded random index based on user + today's date
+  // This ensures each user gets a consistent question throughout the day
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const userId=state.user?.profile?.name||state.user?.email||'guest';
+  const seed=userId+dateStr;
+  
+  // Simple hash function for seeding
+  let hash=0;
+  for(let i=0;i<seed.length;i++){
+    const char=seed.charCodeAt(i);
+    hash=((hash<<5)-hash)+char;
+    hash=hash&hash; // Convert to 32bit integer
+  }
+  
+  const idx=Math.abs(hash)%DAILY_QUESTION_POOL.length;
+  return DAILY_QUESTION_POOL[idx];
+}
 
 function openDailyChallenge(){
+  if(state.user?.logged_in===false)return;
   const q=getDailyQuestion();
   const modal=document.getElementById('dailyModal');if(!modal)return;
   modal.querySelector('.d-title').textContent=q.title;
@@ -218,11 +311,31 @@ function openDailyChallenge(){
   modal.classList.add('show');
 }
 
-function handleDailyResult(correct,q,modal){
+async function handleDailyResult(correct,q,modal){
   if(correct){
     AUDIO.playDaily();
-    state.user.xp+=q.xpBonus;state.user.coins+=q.coinBonus;
-    checkLevelUp();syncTop();markDailyDone();modal.classList.remove('show');
+    state.user.xp = (state.user.xp || 0) + q.xpBonus;
+    state.user.coins = (state.user.coins || 0) + q.coinBonus;
+    markDailyDone();
+    onCorrect();
+    try{
+      await api('/api/save-progress', {
+        method: 'POST',
+        body: JSON.stringify({
+          progress: {
+            xp: state.user.xp,
+            coins: state.user.coins,
+            power: state.user.power,
+            unlocked_level: state.user.unlocked_level ?? state.user.unlockedLevel,
+            completed: state.user.completed || [],
+            daily_challenge_done: state.user.daily_challenge_done,
+          },
+        }),
+      });
+    }catch(err){
+      console.warn('Daily reward save failed', err);
+    }
+    checkLevelUp();syncTop();modal.classList.remove('show');
     richToast('🌟','Daily Complete!',`+${q.xpBonus} XP  +${q.coinBonus} 🪙!`);
   } else {
     AUDIO.playWrong();onWrong();
@@ -261,6 +374,7 @@ function syncTop(){
   const u=$('#unlockText');       if(u)u.textContent=user.unlocked_level;
   const a=$('#showAuth');         if(a)a.textContent=user.logged_in?'My Account':'Login / Register';
   const bar=$('#xpBar');          if(bar)bar.style.width=`${(user.xp%100)}%`;
+  const dailyBtn=$('#btnDailyChallenge');if(dailyBtn)dailyBtn.style.display=user.logged_in?'block':'none';
   updateStreakUI();updateDailyBadge();updateQuestionProgress();checkLevelUp();
 }
 
@@ -282,15 +396,33 @@ function renderLevels(){
   });
 }
 
+// ── BATTLE LOG ────────────────────────────────────────────
+function addToBattleLog(message, type = 'info') {
+  const logEl = $('#log');
+  if (!logEl) return;
+  
+  const entry = document.createElement('div');
+  entry.className = `log-entry log-${type}`;
+  entry.innerHTML = `<span class="log-time">${new Date().toLocaleTimeString()}</span> <span class="log-message">${eh(message)}</span>`;
+  logEl.appendChild(entry);
+  
+  // Auto-scroll to bottom
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
 // ── LOAD LEVEL ─────────────────────────────────────────────
 function loadLevel(levelId){
   const level=state.levels.find(x=>x.id===levelId);if(!level)return;
-  state.currentLevel=level;state.streak=0;updateStreakUI();stopTimer();
+  state.currentLevel=level;stopTimer();
   AUDIO.main.pause();
   if(AUDIO.tracks[levelId]){AUDIO.bg.pause();AUDIO.bg.src=AUDIO.tracks[levelId];AUDIO.bg.currentTime=0;AUDIO.bg.play().catch(()=>{});}
   const t=$('#questTitle');if(t)t.textContent=level.title;
   const d=$('#questDesc'); if(d)d.textContent=level.desc;
   const e=$('#enemyName'); if(e)e.textContent=`${level.enemy.name} • HP ${level.enemy.hp}`;
+  
+  // Add battle log message for level loading
+  addToBattleLog(`Level ${levelId} is loaded: ${level.title}`, 'level');
+  
   renderLevels();
   buildChallenges(level);
   updateQuestionProgress();
@@ -415,6 +547,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       const data=await api('/api/register',{method:'POST',body:JSON.stringify({name:$('#registerName')?.value,phone:$('#registerPhone')?.value,email:$('#registerEmail')?.value,password:$('#registerPassword')?.value})});
       state.user=data.user;$('#authDialog')?.close();syncTop();renderLevels();playMainMusic();
       richToast('🎉','Welcome!','Account created. Quest begins!');
+      // Show daily challenge if not yet done today and setting is enabled
+      if(!isDailyDone()&&(typeof settings==='undefined'||settings.dailyPopupEnabled!==false)){setTimeout(()=>openDailyChallenge(),800);}
     }catch(err){richToast('❌','Error',err.message);}
   });
 
@@ -423,6 +557,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       const data=await api('/api/login',{method:'POST',body:JSON.stringify({email:$('#loginEmail')?.value,password:$('#loginPassword')?.value})});
       state.user=data.user;$('#authDialog')?.close();syncTop();renderLevels();playMainMusic();
       richToast('⚔️','Welcome back!','The dungeon awaits.');
+      // Show daily challenge if not yet done today and setting is enabled
+      if(!isDailyDone()&&(typeof settings==='undefined'||settings.dailyPopupEnabled!==false)){setTimeout(()=>openDailyChallenge(),800);}
     }catch(err){richToast('❌','Login failed',err.message);}
   });
 
@@ -446,6 +582,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 
   on('#btnDailyChallenge','click',()=>{
+    if(state.user?.logged_in===false){richToast('🔐','Login required','Daily challenge is for registered users only.');return;}
     if(isDailyDone()){richToast('✅','Already done','Come back tomorrow!');return;}
     openDailyChallenge();
   });

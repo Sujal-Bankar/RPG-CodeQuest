@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>CodeQuest — RPG Coding Trainer</title>
+  <link rel="icon" href="/assets/icons8-fire.gif" type="image/gif">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;800&family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
@@ -170,6 +171,7 @@
       grid-template-columns: 360px 1fr;
       gap: 16px;
       margin-top: 16px;
+      align-items: start;
     }
     @media (max-width: 980px){
       .grid{ grid-template-columns: 1fr; }
@@ -183,12 +185,20 @@
       box-shadow: var(--shadow);
       backdrop-filter: blur(10px);
       overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      height:fit-content;
+    }
+    .card#questCard{
+      height:auto;
+      min-height:500px;
     }
     .card-header{
       padding: 14px 16px;
       display:flex; align-items:center; justify-content:space-between;
       border-bottom: 1px solid rgba(255,255,255,.08);
       background: linear-gradient(135deg, rgba(255,255,255,.05), transparent);
+      flex-shrink:0;
     }
     .card-header h2{
       margin:0;
@@ -197,7 +207,14 @@
       text-transform: uppercase;
       color: rgba(255,255,255,.85);
     }
-    .card-body{ padding: 14px 16px 16px; }
+    .card-body{ 
+      padding: 14px 16px 16px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:hidden;
+    }
 
     .progress{ display:flex; gap:12px; align-items:center; margin-top: 8px; }
     .bar{
@@ -221,7 +238,9 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .map{ display:flex; flex-direction:column; gap:12px; }
+    .map{ display:flex; flex-direction:column; gap:12px; flex:1; min-height:0; }
+    .map > .panel{ flex:1; display:flex; flex-direction:column; min-height:0; }
+    .map > .panel .pc{ flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
     .avatar{
       display:flex; gap:12px;
       align-items:center;
@@ -393,12 +412,15 @@
       border: 1px solid rgba(255,255,255,.10);
       background: rgba(0,0,0,.18);
       overflow:hidden;
+      display:flex;
+      flex-direction:column;
     }
     .panel .ph{
       padding: 12px 14px;
       border-bottom: 1px solid rgba(255,255,255,.08);
       display:flex; align-items:center; justify-content:space-between; gap:10px;
-      background: linear-gradient(135deg, rgba(255,255,255,.05), transparent);
+      background: linear-gradient(135deg, rgba(255,255,255,.06), transparent);
+      flex-shrink:0;
     }
     .panel .ph b{
       font-size: 13px;
@@ -406,7 +428,14 @@
       letter-spacing:.35px;
       color: rgba(255,255,255,.86);
     }
-    .panel .pc{ padding: 12px 14px 14px; }
+    .panel .pc{ 
+      padding: 12px 14px 14px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:hidden;
+    }
 
     .challenge{
       border: 1px solid rgba(255,255,255,.10);
@@ -475,8 +504,9 @@
       color: rgba(255,255,255,.88);
     }
     .opt.correct{
-      border-color: rgba(255,212,90,.55);
-      background: rgba(255,212,90,.10);
+      border-color: rgba(0,255,0,.55);
+      background: rgba(0,255,0,.08);
+      box-shadow: 0 0 10px rgba(0,255,0,.3);
     }
     .opt.wrong{
       border-color: rgba(255,61,61,.55);
@@ -995,6 +1025,140 @@
       pointer-events: none;
     }
 
+    /* ── HERO DEFEAT POPUP ──────────────────────────── */
+    #heroDefeatedPopup {
+      position: fixed; inset: 0; z-index: 3200;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.75);
+      backdrop-filter: blur(8px);
+      padding: 20px;
+    }
+    #heroDefeatedPopup.show { display: flex; }
+    .defeat-card {
+      width: min(500px, 92vw);
+      border-radius: 26px;
+      border: 1px solid rgba(255,40,40,.45);
+      background: linear-gradient(145deg, rgba(120,0,0,.35), rgba(10,0,0,.75));
+      box-shadow: 0 0 100px rgba(255,30,0,.35), 0 30px 80px rgba(0,0,0,.80);
+      overflow: hidden;
+      text-align: center;
+      padding: 32px 24px 26px;
+      animation: defeatDrop .65s cubic-bezier(.22,1,.36,1) forwards;
+      position: relative;
+    }
+    .defeat-card::before {
+      content: "";
+      position: absolute; inset: -60%;
+      background: radial-gradient(circle at 50% 50%, rgba(255,30,0,.18), transparent 55%);
+      animation: defeatPulse 1.2s ease infinite;
+      pointer-events: none;
+    }
+    @keyframes defeatDrop {
+      0%  { opacity:0; transform: scale(.75) translateY(-40px) rotate(2deg); }
+      55% { opacity:1; transform: scale(1.04) translateY(6px) rotate(-1deg); }
+      100%{ opacity:1; transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes defeatPulse {
+      0%,100%{ opacity:.5; transform: scale(1); }
+      50%    { opacity:1;  transform: scale(1.08); }
+    }
+    .defeat-card .d-skull {
+      font-size: 70px; display: block; margin: 0 auto 10px;
+      filter: drop-shadow(0 0 28px rgba(255,40,0,.70));
+      animation: skullShake .35s ease infinite;
+    }
+    @keyframes skullShake {
+      0%,100%{ transform: rotate(0deg) scale(1); }
+      25%    { transform: rotate(-6deg) scale(1.06); }
+      75%    { transform: rotate(6deg)  scale(1.04); }
+    }
+    .defeat-card .d-villain-img {
+      width: 110px; height: 110px; object-fit: contain;
+      filter: drop-shadow(0 0 22px rgba(255,40,0,.60));
+      animation: villainTaunt .5s ease infinite;
+      display: block; margin: 0 auto 14px;
+    }
+    @keyframes villainTaunt {
+      0%,100%{ transform: scale(1) rotate(0deg); }
+      30%    { transform: scale(1.08) rotate(-3deg); }
+      70%    { transform: scale(1.05) rotate(3deg); }
+    }
+    .defeat-card .d-title {
+      font-size: 28px; font-weight: 900; letter-spacing: .8px;
+      color: #ff3333; text-shadow: 0 0 28px rgba(255,40,0,.75), 0 0 60px rgba(255,0,0,.35);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .defeat-card .d-subtitle {
+      font-size: 14px; font-weight: 700; letter-spacing: .4px;
+      color: rgba(255,140,100,.80);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .defeat-card .d-quote {
+      font-size: 14.5px; font-style: italic;
+      color: rgba(255,180,150,.75); margin-bottom: 22px; line-height: 1.55;
+      padding: 0 12px;
+    }
+    .defeat-card .d-stats {
+      display: flex; justify-content: center; gap: 18px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .defeat-card .d-stat {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,60,60,.25);
+      background: rgba(255,40,0,.10);
+      font-size: 12px;
+      color: rgba(255,180,150,.80);
+    }
+    .defeat-card .d-stat b { display: block; font-size: 16px; color: #ff6644; margin-bottom: 2px; }
+    .defeat-card .d-btn {
+      padding: 13px 38px; border: none; border-radius: 16px; cursor: pointer;
+      background: linear-gradient(135deg, #cc0000, #ff4400, #ff8800);
+      color: #fff; font-weight: 900; font-size: 15px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      box-shadow: 0 8px 30px rgba(255,40,0,.50);
+      transition: transform .15s, box-shadow .15s;
+      position: relative; overflow: hidden;
+    }
+    .defeat-card .d-btn::after {
+      content: ''; position: absolute; top:0; left:-100%; width:100%; height:100%;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+      animation: dBtnSheen 2s ease infinite;
+    }
+    @keyframes dBtnSheen { 0%{left:-100%} 40%,100%{left:150%} }
+    .defeat-card .d-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(255,40,0,.65); }
+    .defeat-card .d-btn:active { transform: translateY(0) scale(.98); }
+    .defeat-sep {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,60,60,.35), transparent);
+      margin: 0 0 18px;
+    }
+
+    /* ── HINT SYSTEM ─────────────────────────────────── */
+    .hint-btn {
+      font-size: 12px !important;
+      padding: 7px 12px !important;
+      border-radius: 12px !important;
+      transition: all .15s ease;
+    }
+    .hint-btn:hover {
+      background: rgba(255,204,0,.16) !important;
+      border-color: rgba(255,204,0,.55) !important;
+    }
+    .hint-btn:disabled {
+      cursor: not-allowed !important;
+      transform: none !important;
+    }
+    .hint-reveal {
+      animation: hintSlideIn .3s ease forwards;
+    }
+    @keyframes hintSlideIn {
+      from { opacity:0; transform: translateY(-6px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
     /* ── VILLAIN RETREAT POPUP ───────────────────────── */
     #villainRetreat {
       position: fixed; inset: 0; z-index: 3000;
@@ -1401,7 +1565,7 @@
 <!-- ── VILLAIN RETREAT POPUP ── shown after enemy HP hits 0 -->
 <div id="villainRetreat" aria-live="polite">
   <div class="retreat-card">
-    <img class="r-villain-img" id="retreatVillainImg" src="assets/villanimage.png" alt="Villain" />
+    <img class="r-villain-img" id="retreatVillainImg" src="assets/villainimage.png" alt="Villain" />
     <div class="r-title" id="retreatTitle">I'll Be Back…!</div>
     <div class="r-quote" id="retreatQuote">"You may have won this battle, hero — but the war is far from over!"</div>
     <button class="r-btn" id="btnDismissRetreat">Watch them flee ➜</button>
@@ -1415,6 +1579,23 @@
     <div class="v-title" id="victoryTitle">⚔ VICTORY! ⚔</div>
     <div class="v-quote" id="victoryQuote">"Another dungeon falls! Onward, adventurer — glory awaits!"</div>
     <button class="v-btn" id="btnDismissVictory">Continue ➜</button>
+  </div>
+</div>
+
+<!-- ── HERO DEFEATED POPUP ── shown when hero HP drops to 0 -->
+<div id="heroDefeatedPopup" aria-live="polite">
+  <div class="defeat-card">
+    <span class="d-skull">💀</span>
+    <img class="d-villain-img" id="defeatVillainImg" src="assets/villainimage.png" alt="Villain" />
+    <div class="d-title">Defeated!</div>
+    <div class="d-subtitle" id="defeatSubtitle">The villain strikes you down…</div>
+    <div class="defeat-sep"></div>
+    <div class="d-quote" id="defeatQuote">"Did you really think you could challenge me? Return when you are stronger!"</div>
+    <div class="d-stats" id="defeatStats"></div>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="d-btn" id="btnRefillPower">💰 Refill Power (40 🪙)</button>
+      <button class="d-btn" id="btnRestartLevel">⚔ Restart Level</button>
+    </div>
   </div>
 </div>
 
@@ -1460,6 +1641,10 @@
         <button class="btn" id="btnReset">Reset</button>
       </div>
       <div class="card-body map">
+        <button class="btn primary" id="btnDailyChallenge" style="width:100%; margin-bottom:10px;">
+          ⭐ Daily Challenge (50 🪙)
+        </button>
+
         <div class="avatar">
           <div class="pfp"></div>
           <div class="who">
@@ -1480,11 +1665,23 @@
 
         <div class="level-list" id="levelList"></div>
 
+        
         <div class="sep"></div>
         <div class="hintBox">
           ✅ Guest can play <b>Level 1</b> only (saved locally).<br>
           🔐 Login is required to unlock Level 2+ and save in Firebase.
         </div>
+
+        <div class="panel" style="margin-top:14px; flex:1; display:flex; flex-direction:column; min-height:0;">
+          <div class="ph">
+            <b>Battle Log</b>
+            <button class="btn" id="btnClearLog" style="padding:8px 10px; border-radius:12px;">Clear</button>
+          </div>
+          <div class="pc" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+            <div id="log" style="display:grid; gap:10px; overflow-y:auto; flex:1; min-height:0;"></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -1494,6 +1691,7 @@
         <div style="display:flex; gap:10px; align-items:center;">
           <span class="tag"><span class="mini-dot"></span><span id="questHint">Pick a level</span></span>
           <button class="btn primary" id="btnNextLevel" style="display:none;">Next Level ➜</button>
+          <button class="btn" id="btnToggleChallengeMode" style="display:none; background:rgba(255,150,0,.2); border-color:rgba(255,150,0,.5);">🎮 Challenge Mode</button>
         </div>
       </div>
       <div class="card-body">
@@ -1553,46 +1751,32 @@
 
         </div>
 
-        <div class="split">
-          <div class="panel">
-            <div class="ph">
-              <b>Challenges</b>
-              <div class="muted" style="font-size:12px;">Complete all to defeat the enemy</div>
-            </div>
-            <div class="pc">
-
-              <!-- Streak + Combo + Hint row -->
-              <div class="streak-hud">
-                <div class="streak-badge" id="streakBadge">
-                  <span class="streak-icon">⚡</span>
-                  <span class="streak-count">0</span>
-                  <span style="font-size:11px;color:var(--muted2);font-weight:500;">streak</span>
-                </div>
-                <div class="combo-badge" id="comboBadge" style="display:none;">
-                  <span style="font-size:12px;">Combo</span>
-                  <span class="combo-x" id="comboX">×1</span>
-                </div>
-                <button class="hint-btn" id="hintBtn" title="Use a hint (costs 5 XP)">
-                  💡 Hint <span class="hint-count">3</span>
-                </button>
-              </div>
-
-              <!-- Question progress dots -->
-              <div class="q-progress" id="qProgress"></div>
-
-              <div id="challengeArea">
-                <div class="muted">Select Level 1 to start.</div>
-              </div>
-            </div>
+        <div class="panel" style="margin-top:14px;">
+          <div class="ph">
+            <b>Challenges</b>
+            <div class="muted" style="font-size:12px;">Complete all to defeat the enemy</div>
           </div>
+          <div class="pc">
 
-          <div class="panel">
-            <div class="ph">
-              <b>Battle Log</b>
-              <button class="btn" id="btnClearLog" style="padding:8px 10px; border-radius:12px;">Clear</button>
+            <!-- Streak + Combo + Hint row -->
+            <div class="streak-hud">
+              <div class="streak-badge" id="streakBadge">
+                <span class="streak-icon">⚡</span>
+                <span class="streak-count">0</span>
+                <span style="font-size:11px;color:var(--muted2);font-weight:500;">streak</span>
+              </div>
+              <div class="combo-badge" id="comboBadge" style="display:none;">
+                <span style="font-size:12px;">Combo</span>
+                <span class="combo-x" id="comboX">×1</span>
+              </div>
+              
             </div>
-            <div class="pc">
-              <div id="log" style="display:grid; gap:10px;"></div>
+
+            <!-- Question progress dots -->
+            <div class="q-progress" id="qProgress"></div>
+
+            <div id="challengeArea">
+              <div class="muted">Select Level 1 to start.</div>
             </div>
           </div>
         </div>
@@ -1901,6 +2085,20 @@
             </label>
           </div>
         </div>
+
+        <div class="settings-row">
+          <div class="sr-left">
+            <div class="sr-title">Daily Challenge Auto-Popup</div>
+            <div class="sr-sub">Show daily challenge after login (50 🪙 reward)</div>
+          </div>
+          <div class="sr-right">
+            <label class="toggle">
+              <input type="checkbox" id="toggleDailyPopup" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-thumb"></span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <div class="sep"></div>
@@ -1913,14 +2111,28 @@
   </div>
 </div>
 
+<!-- DAILY CHALLENGE MODAL -->
+<div class="modal" id="dailyModal" role="dialog" aria-modal="true" aria-label="Daily Challenge">
+  <div class="box">
+    <div class="mh">
+      <b class="d-title">Daily Challenge</b>
+      <button class="btn" id="btnCloseDailyChallenge" style="padding:8px 10px; border-radius:12px;">✕</button>
+    </div>
+    <div class="mc">
+      <div class="d-sub" style="margin-bottom:12px; font-size:12px; color:var(--muted);"></div>
+      <div id="dailyChallengeArea"></div>
+    </div>
+  </div>
+</div>
+
 <!-- AUDIO -->
 <!-- bgmPlayer  : level background music (changes per level) -->
 <!-- lobbyPlayer: lobby/login ambient music (plays after login, stops on level load) -->
 <!-- sfxWin/Lose/Click are kept as fallback elements; actual SFX uses Web Audio API -->
 <audio id="bgmPlayer"   loop preload="auto"></audio>
-<audio id="lobbyPlayer" loop preload="auto" src="assets/lobby.mp3"></audio>
-<audio id="sfxWin"   src="assets/audio/win.mp3"   preload="auto"></audio>
-<audio id="sfxLose"  src="assets/audio/wrong.mp3" preload="auto"></audio>
+<audio id="lobbyPlayer" loop preload="auto" src="assets/const.mp3"></audio>
+<audio id="sfxWin"   src="assets/win.mp3"   preload="auto"></audio>
+<audio id="sfxLose"  src="assets/wrong.mp3" preload="auto"></audio>
 <audio id="sfxClick" src="assets/audio/click.mp3" preload="auto"></audio>
 
 <script type="module">
@@ -1992,12 +2204,12 @@ function closeSplash(){
 }
 
 const WIN_IMG_ASSET  = "assets/victorygirl.png";
-const LOSE_IMG_ASSET = "assets/villanimage.png";
+const LOSE_IMG_ASSET = "assets/villainimage.png";
 
 const HERO_IDLE_GIF_URL      = "assets/victorygirl.png";
 const HERO_POWERUP_GIF_URL   = "assets/victorygirl.png";
-const VILLAIN_IDLE_GIF_URL   = "assets/villanimage.png";
-const VILLAIN_ATTACK_GIF_URL = "assets/villanimage.png";
+const VILLAIN_IDLE_GIF_URL   = "assets/villainimage.png";
+const VILLAIN_ATTACK_GIF_URL = "assets/villainimage.png";
 
 /* =====================================================
    AUDIO SYSTEM
@@ -2218,6 +2430,8 @@ const state = {
   unlockedLevel: 1,   // highest level the player may enter
   completed: new Set(), // Set of "L{id}:{challengeId}" keys
   power: 50,          // battle power meter 0–100
+  daily_challenge_done: "", // date string YYYY-MM-DD for daily challenge completion
+  streak: 0,          // current streak of correct answers
 
   heroHp: 100,        // hero health bar (0–100), decreases on wrong answers
                       // CANNOT be recovered mid-level — resets when next level loads
@@ -2229,7 +2443,39 @@ const state = {
   enemyHpMax: 0,      // max HP (used to calculate damage bar)
   season2Shown: false, // whether the Season 2 splash has been shown
   certShown: false,   // whether the certificate was shown on Level 6 completion
+  challengeMode: false, // play completed level again for fun with minimal XP
 };
+
+/* =====================================================
+   STREAK SYSTEM
+   ─────────────────────────────────────────────────────
+   Tracks consecutive correct answers for combo bonuses.
+   ===================================================== */
+const COMBO_LEVELS=[
+  {threshold:0,multiplier:1,  label:''},
+  {threshold:2,multiplier:1.5,label:'🔥 x1.5'},
+  {threshold:4,multiplier:2,  label:'⚡ x2'},
+  {threshold:7,multiplier:3,  label:'💥 x3'},
+];
+
+function getComboLevel(streak){
+  let level=COMBO_LEVELS[0];
+  for(const cl of COMBO_LEVELS)if(streak>=cl.threshold)level=cl;
+  return level;
+}
+
+function updateStreakUI(){
+  const badge=document.getElementById('streakBadge');
+  const cl=getComboLevel(state.streak);
+  if(!badge)return;
+  badge.textContent=state.streak>0?`${cl.label||'🗡'} Streak ${state.streak}`:'Streak 0';
+  if(state.streak>=2){badge.classList.add('active');setTimeout(()=>badge.classList.remove('active'),500);}
+  else badge.classList.remove('active');
+  try{localStorage.setItem('cq_streak',state.streak);}catch(e){}
+}
+
+function onCorrect(){state.streak++;updateStreakUI();if(getComboLevel(state.streak).multiplier>1)AUDIO.playCombo();}
+function onWrong() {state.streak=0;updateStreakUI();}
 
 /* =====================================================
    LEVEL XP / DAMAGE SCALING
@@ -2779,6 +3025,59 @@ function pickChallenges(levelId){
   return picked;
 }
 
+// Build ALL challenges from the bank for Challenge Mode (no filtering)
+function buildAllChallenges(levelId){
+  const bank = BANKS[levelId];
+  if(!bank) return [];
+
+  const all = [];
+  let idx = 1;
+
+  // ── ALL MCQs ──────────────────────────────────────────
+  (bank.mcq || []).forEach(q => {
+    all.push({
+      id: `Q${idx++}`,
+      type: "mcq",
+      title: q.prompt.split('\n')[0].slice(0,40),
+      prompt: q.prompt,
+      options: q.options,
+      answerIndex: q.answerIndex,
+      xp: 25, coins: 10,
+    });
+  });
+
+  // ── ALL True / False ────────────────────────────────
+  (bank.tf || []).forEach(q => {
+    all.push({
+      id: `Q${idx++}`,
+      type: "mcq",
+      title: "True or False",
+      prompt: q.prompt,
+      options: ["True","False"],
+      answerIndex: q.answer === "true" ? 0 : 1,
+      xp: 20, coins: 8,
+    });
+  });
+
+  // ── ALL Code Questions ────────────────────────────
+  (bank.code || []).forEach(q => {
+    const base = {
+      id: `Q${idx++}`,
+      type: q.type,
+      title: q.type === "run" ? "Code Challenge" : "Predict Output",
+      prompt: q.prompt,
+      xp: 30, coins: 12,
+    };
+    if(q.type === "predict"){
+      all.push({ ...base, placeholder: q.placeholder || "type your answer", answer: q.answer });
+    } else {
+      all.push({ ...base, starter: q.starter, validator: q.validator });
+    }
+  });
+
+  return all;
+}
+
 // Stores picked challenges per level for the session.
 // Cleared on Reset so fresh questions are drawn next run.
 const _pickedChallenges = {};
@@ -2898,8 +3197,6 @@ function updateHeroHpBar(){
 // For all other levels it is hidden (cleared and locked).
 
 function addLogEntry(icon, title, detail, tone="neutral"){
-  // Only log for Level 1
-  if(state.currentLevel !== 1) return;
   const logEl = $("log");
   if(!logEl) return;
   const colours = { good:"rgba(255,212,90,.15)", bad:"rgba(255,61,61,.12)", neutral:"rgba(255,255,255,.05)" };
@@ -2925,10 +3222,8 @@ function addLogEntry(icon, title, detail, tone="neutral"){
 }
 
 function syncBattleLogVisibility(){
-  // Show the battle log panel only when Level 1 is active
-  const logPanel = document.querySelector(".split .panel:last-child");
-  if(!logPanel) return;
-  logPanel.style.display = (state.currentLevel === 1) ? "" : "none";
+  // Battle log is now always visible in the sidebar for all levels
+  // This function is kept for compatibility but no longer hides/shows anything
 }
 
 function swapGif(imgEl, url, durationMs){
@@ -2964,6 +3259,11 @@ function setPower(newPower, mode){
   state.power = clamp(newPower, 0, 100);
   $("powerText").textContent = state.power;
   animateBattery(state.power, mode);
+  
+  // When power reaches 0, show defeat popup
+  if(state.power <= 0){
+    setTimeout(() => showHeroDeathAndRestart(), 300);
+  }
 }
 
 // Correct answer — hero attacks, villain recoils
@@ -3014,6 +3314,7 @@ function loadGuestState(){
     state.completed = new Set(onlyL1);
 
     state.unlockedLevel = 1; // guests can never exceed level 1
+    state.streak = Number(localStorage.getItem('cq_streak')) || 0;
   }catch(e){}
 }
 
@@ -3062,6 +3363,7 @@ function serializeUserState(){
     completed:    Array.from(state.completed || []),
     season2Shown: state.season2Shown || false,
     certShown:    state.certShown || false,
+    daily_challenge_done: state.daily_challenge_done || "",
     updatedAt:    Date.now()
   };
 }
@@ -3113,6 +3415,8 @@ async function loadAllFromRTDB(){
     state.completed    = new Set(Array.isArray(d.completed) ? d.completed : []);
     state.season2Shown = d.season2Shown || false;
     state.certShown    = d.certShown    || false;
+    state.daily_challenge_done = d.daily_challenge_done || "";
+    updateStreakUI();
   } else {
     // First login — seed default game-state node
     await FB().set(userStateRef(state.uid), serializeUserState());
@@ -3245,6 +3549,10 @@ function renderTop(){
   // Certificate button — only visible when all 6 levels are done
   const certBtn = $("btnViewCert");
   if(certBtn) certBtn.style.display = (!state.isGuest && isLevelDone(6)) ? "inline-flex" : "none";
+
+  // Daily Challenge button — only visible for logged-in users
+  const dailyBtn = $("btnDailyChallenge");
+  if(dailyBtn) dailyBtn.style.display = state.isGuest ? "none" : "block";
 }
 
 // Rebuilds the World Map level list.
@@ -3338,8 +3646,20 @@ function renderQuestHeader(level){
   $("skillName").textContent = level.rewards.skill;
   $("rewardText").textContent = `+${level.rewards.xp} XP • +${level.rewards.coins} coins`;
 
-  const show = (level.id < LEVELS.length) && isLevelDone(level.id);
-  $("btnNextLevel").style.display = show ? "inline-flex" : "none";
+  // Show next level button if not in challenge mode and level is completed
+  const levelCompleted = (level.id < LEVELS.length) && isLevelDone(level.id);
+  $("btnNextLevel").style.display = (levelCompleted && !state.challengeMode) ? "inline-flex" : "none";
+  
+  // Show challenge mode toggle for completed levels
+  const btnChallenge = $("btnToggleChallengeMode");
+  if(levelCompleted){
+    btnChallenge.style.display = "inline-flex";
+    btnChallenge.textContent = state.challengeMode ? "✓ Challenge Mode ON" : "🎮 Challenge Mode";
+    btnChallenge.style.background = state.challengeMode ? "rgba(0,200,100,.2)" : "rgba(255,150,0,.2)";
+    btnChallenge.style.borderColor = state.challengeMode ? "rgba(0,200,100,.5)" : "rgba(255,150,0,.5)";
+  } else {
+    btnChallenge.style.display = "none";
+  }
 }
 
 // ── CENTRALISED WRONG-ANSWER HANDLER ─────────────────
@@ -3359,6 +3679,8 @@ function handleWrongAnswer(levelId, reason){
   state.heroHp = Math.max(0, state.heroHp - hpLost);
   updateHeroHpBar();
 
+  if(state.heroHp <= 0) showHeroDeathAndRestart();
+
   renderTop();
   powerDown(10);
   showLoseEffect();
@@ -3367,6 +3689,13 @@ function handleWrongAnswer(levelId, reason){
   // Log entry (visible on Level 1 only)
   addLogEntry("💥", "Wrong Answer",
     `${reason} | −${xpLost} XP  −${hpLost} HP`, "bad");
+
+  // Check if hero HP dropped to 0 — restart level
+  if(state.heroHp <= 0){
+    setTimeout(() => {
+      showHeroDeathAndRestart();
+    }, 700);
+  }
 }
 
 // ── CENTRALISED CORRECT-ANSWER LOG ───────────────────
@@ -3383,11 +3712,20 @@ function renderChallenges(level){
   const root = $("challengeArea");
   root.innerHTML = "";
 
-  // Use the challenges already picked for this session
-  const challenges = _pickedChallenges[level.id] || [];
+  // Use all challenges in challenge mode, picked ones otherwise
+  let challenges;
+  if(state.challengeMode){
+    challenges = buildAllChallenges(level.id);
+  } else {
+    if(!_pickedChallenges[level.id]){
+      _pickedChallenges[level.id] = pickChallenges(level.id);
+    }
+    challenges = _pickedChallenges[level.id];
+  }
   challenges.forEach((ch) => {
     const key = `L${level.id}:${ch.id}`;
     const done = state.completed.has(key);
+    const showDone = done && !state.challengeMode; // hide done status in challenge mode
 
     const card = document.createElement("div");
     card.className = "challenge";
@@ -3397,15 +3735,17 @@ function renderChallenges(level){
           <h4>${escapeHtml(ch.title)}</h4>
           <p style="white-space:pre-wrap">${escapeHtml(ch.prompt)}</p>
         </div>
-        <div class="status ${done ? "good" : "warn"}">
+        <div class="status ${state.challengeMode ? "neutral" : (showDone ? "good" : "warn")}">
           <span class="sdot"></span>
-          <span>${done ? "Completed" : "Pending"}</span>
+          <span>${state.challengeMode ? "🎮 Practice" : (showDone ? "Completed" : "Pending")}</span>
         </div>
       </div>
       <div class="body"></div>
+      <div class="hint-area" style="margin-top:6px;"></div>
     `;
 
     const body = card.querySelector(".body");
+    const hintArea = card.querySelector(".hint-area");
 
     if(ch.type === "mcq"){
       const mcq = document.createElement("div");
@@ -3416,27 +3756,47 @@ function renderChallenges(level){
         optEl.className = "opt";
         optEl.innerHTML = `<div class="key">${String.fromCharCode(65+i)}</div><div>${escapeHtml(opt)}</div>`;
 
+        if(done && i === ch.answerIndex) optEl.classList.add("correct");
+
         optEl.addEventListener("click", () => {
           AUDIO.playClick();
-          if(done) return toast("✅","Already done","Move to the next challenge.");
+          if(state.heroHp <= 0) { showHeroDeathAndRestart(); return; }
+          if(done && !state.challengeMode) return toast("✅","Already done","Move to the next challenge.");
 
           const correct = i === ch.answerIndex;
           if(correct){
             optEl.classList.add("correct");
-            // Random bonus XP on top of the base challenge XP
-            const scale   = LEVEL_SCALING[level.id] || LEVEL_SCALING[6];
-            const bonusXp = randInt(...scale.xpGain);
-            state.xp += bonusXp;  // bonus added before markComplete adds base
-            handleCorrectLog(level.id, ch, bonusXp);
-            markComplete(level.id, ch, `Correct! +${ch.xp + bonusXp} XP, +${ch.coins} coins.`, true);
+            
+            if(state.challengeMode){
+              // Challenge mode: minimal XP (1-2), no coins, no power gain
+              const minChallengeXp = randInt(1, 2);
+              state.xp += minChallengeXp;
+              toast("✅","Challenge Correct!",`+${minChallengeXp} XP`);
+            } else {
+              // Normal mode: full XP + bonus
+              const scale   = LEVEL_SCALING[level.id] || LEVEL_SCALING[6];
+              const bonusXp = randInt(...scale.xpGain);
+              state.xp += bonusXp;
+              handleCorrectLog(level.id, ch, bonusXp);
+              markComplete(level.id, ch, `Correct! +${ch.xp + bonusXp} XP, +${ch.coins} coins.`, true);
+            }
+            
+            renderTop();
+            saveStateDebounced();
+            if(!state.challengeMode) onCorrect();
           } else {
             // Only highlight wrong answer if hints are enabled
             if(typeof settings === "undefined" || settings.hints){
               optEl.classList.add("wrong");
               setTimeout(()=> optEl.classList.remove("wrong"), 600);
             }
-            handleWrongAnswer(level.id, "Wrong option selected");
-            toast("💥","Wrong answer","Enemy hits you back! Try again.");
+            
+            if(state.challengeMode){
+              toast("💥","Challenge: Wrong!","Try again! (No penalty in practice mode)");
+            } else {
+              toast("💥","Wrong answer","Enemy hits you back! Try again.");
+              handleWrongAnswer(level.id, "Wrong option selected");
+            }
           }
         });
 
@@ -3444,6 +3804,34 @@ function renderChallenges(level){
       });
 
       body.appendChild(mcq);
+
+      // Hint button for MCQ
+      if(!done || state.challengeMode){
+        const hintBtn = document.createElement("button");
+        hintBtn.className = "btn hint-btn";
+        hintBtn.style.cssText = "margin-top:8px; padding:8px 12px; border-radius:12px; font-size:12px; border-color:rgba(255,204,0,.35); background:rgba(255,204,0,.08); color:var(--gold);";
+        const revealed = _hintState[`L${level.id}:${ch.id}`] || 0;
+        const hints = getHintsForQuestion(ch);
+        const nextCost = HINT_COSTS[Math.min(revealed, HINT_COSTS.length-1)];
+        hintBtn.textContent = revealed >= hints.length ? "💡 No more hints" : `💡 Hint (${nextCost} 🪙)`;
+        if(revealed >= hints.length) hintBtn.disabled = true;
+        hintBtn.addEventListener("click", () => {
+          AUDIO.playClick();
+          showHintForQuestion(level.id, ch, hintArea);
+          updateHintButtonState(level.id, ch, card);
+        });
+        hintArea.appendChild(hintBtn);
+        // Re-render existing revealed hints
+        const existingHints = _hintState[`L${level.id}:${ch.id}`] || 0;
+        const allHints = getHintsForQuestion(ch);
+        for(let hi=0; hi<existingHints; hi++){
+          const hintEl = document.createElement("div");
+          hintEl.className = "hint-reveal";
+          hintEl.style.cssText = `margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,211,90,.35);background:rgba(255,204,0,.08);font-size:12.5px;color:rgba(255,220,120,.92);line-height:1.5;`;
+          hintEl.innerHTML = `<span style="font-weight:700;color:var(--gold);">💡 Hint ${hi+1}:</span> ${escapeHtml(allHints[hi])}`;
+          hintArea.appendChild(hintEl);
+        }
+      }
     }
 
     if(ch.type === "predict"){
@@ -3458,22 +3846,64 @@ function renderChallenges(level){
 
       btn.addEventListener("click", () => {
         AUDIO.playClick();
-        if(done) return toast("✅","Already done","Move to the next challenge.");
+        if(state.heroHp <= 0) { showHeroDeathAndRestart(); return; }
+        if(done && !state.challengeMode) return toast("✅","Already done","Move to the next challenge.");
         const userAns = (inp.value || "").trim().toLowerCase();
         const correct = String(ch.answer).trim().toLowerCase();
         if(userAns === correct){
-          const scale   = LEVEL_SCALING[level.id] || LEVEL_SCALING[6];
-          const bonusXp = randInt(...scale.xpGain);
-          state.xp += bonusXp;
-          handleCorrectLog(level.id, ch, bonusXp);
-          markComplete(level.id, ch, `Correct! +${ch.xp + bonusXp} XP, +${ch.coins} coins.`, true);
+          if(state.challengeMode){
+            // Challenge mode: minimal XP, no coins
+            const minChallengeXp = randInt(1, 2);
+            state.xp += minChallengeXp;
+            toast("✅","Challenge Correct!",`+${minChallengeXp} XP`);
+            renderTop();
+            saveStateDebounced();
+          } else {
+            // Normal mode: full XP + bonus
+            const scale   = LEVEL_SCALING[level.id] || LEVEL_SCALING[6];
+            const bonusXp = randInt(...scale.xpGain);
+            state.xp += bonusXp;
+            handleCorrectLog(level.id, ch, bonusXp);
+            markComplete(level.id, ch, `Correct! +${ch.xp + bonusXp} XP, +${ch.coins} coins.`, true);
+            onCorrect();
+          }
         } else {
-          handleWrongAnswer(level.id, "Wrong prediction");
-          toast("💥","Not quite", "Enemy strikes back!");
+          if(state.challengeMode){
+            toast("💥","Challenge: Wrong!","Try again! (No penalty in practice mode)");
+          } else {
+            handleWrongAnswer(level.id, "Wrong prediction");
+            toast("💥","Not quite", "Enemy strikes back!");
+          }
         }
       });
 
       body.appendChild(row);
+
+      // Hint button for predict
+      if(!done || state.challengeMode){
+        const hintBtn = document.createElement("button");
+        hintBtn.className = "btn hint-btn";
+        hintBtn.style.cssText = "margin-top:8px; padding:8px 12px; border-radius:12px; font-size:12px; border-color:rgba(255,204,0,.35); background:rgba(255,204,0,.08); color:var(--gold);";
+        const revealed = _hintState[`L${level.id}:${ch.id}`] || 0;
+        const hints = getHintsForQuestion(ch);
+        const nextCost = HINT_COSTS[Math.min(revealed, HINT_COSTS.length-1)];
+        hintBtn.textContent = revealed >= hints.length ? "💡 No more hints" : `💡 Hint (${nextCost} 🪙)`;
+        if(revealed >= hints.length) hintBtn.disabled = true;
+        hintBtn.addEventListener("click", () => {
+          AUDIO.playClick();
+          showHintForQuestion(level.id, ch, hintArea);
+          updateHintButtonState(level.id, ch, card);
+        });
+        hintArea.appendChild(hintBtn);
+        const allHints = getHintsForQuestion(ch);
+        for(let hi=0; hi<revealed; hi++){
+          const hintEl = document.createElement("div");
+          hintEl.className = "hint-reveal";
+          hintEl.style.cssText = `margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,211,90,.35);background:rgba(255,204,0,.08);font-size:12.5px;color:rgba(255,220,120,.92);line-height:1.5;`;
+          hintEl.innerHTML = `<span style="font-weight:700;color:var(--gold);">💡 Hint ${hi+1}:</span> ${escapeHtml(allHints[hi])}`;
+          hintArea.appendChild(hintEl);
+        }
+      }
     }
 
     if(ch.type === "run"){
@@ -3510,8 +3940,8 @@ function renderChallenges(level){
         out.textContent = result.ok ? result.output : ("Error: " + result.error);
 
         if(!result.ok){
-          handleWrongAnswer(level.id, "Runtime error in code");
           toast("💥","Runtime error", "Fix your code and try again.");
+          handleWrongAnswer(level.id, "Runtime error in code");
           return;
         }
 
@@ -3523,13 +3953,39 @@ function renderChallenges(level){
           handleCorrectLog(level.id, ch, bonusXp);
           markComplete(level.id, ch, `✅ Passed! +${ch.xp + bonusXp} XP, +${ch.coins} coins.`, true);
         } else {
-          handleWrongAnswer(level.id, "Output mismatch");
           toast("💥","Output mismatch", "Match the expected output exactly.");
+          handleWrongAnswer(level.id, "Output mismatch");
         }
       });
 
       body.appendChild(box);
       body.appendChild(row);
+
+      // Hint button for code run
+      if(!done){
+        const hintBtn = document.createElement("button");
+        hintBtn.className = "btn hint-btn";
+        hintBtn.style.cssText = "margin-top:8px; padding:8px 12px; border-radius:12px; font-size:12px; border-color:rgba(255,204,0,.35); background:rgba(255,204,0,.08); color:var(--gold);";
+        const revealed = _hintState[`L${level.id}:${ch.id}`] || 0;
+        const hints = getHintsForQuestion(ch);
+        const nextCost = HINT_COSTS[Math.min(revealed, HINT_COSTS.length-1)];
+        hintBtn.textContent = revealed >= hints.length ? "💡 No more hints" : `💡 Hint (${nextCost} 🪙)`;
+        if(revealed >= hints.length) hintBtn.disabled = true;
+        hintBtn.addEventListener("click", () => {
+          AUDIO.playClick();
+          showHintForQuestion(level.id, ch, hintArea);
+          updateHintButtonState(level.id, ch, card);
+        });
+        hintArea.appendChild(hintBtn);
+        const allHints = getHintsForQuestion(ch);
+        for(let hi=0; hi<revealed; hi++){
+          const hintEl = document.createElement("div");
+          hintEl.className = "hint-reveal";
+          hintEl.style.cssText = `margin-top:8px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,211,90,.35);background:rgba(255,204,0,.08);font-size:12.5px;color:rgba(255,220,120,.92);line-height:1.5;`;
+          hintEl.innerHTML = `<span style="font-weight:700;color:var(--gold);">💡 Hint ${hi+1}:</span> ${escapeHtml(allHints[hi])}`;
+          hintArea.appendChild(hintEl);
+        }
+      }
     }
 
     root.appendChild(card);
@@ -3556,11 +4012,21 @@ function loadLevel(levelId){
   }
 
   // If already completed, show the enemy as defeated (0 HP)
-  state.enemyHp = isLevelDone(levelId) ? 0 : level.enemy.hp;
+  // Pre-mark victory as shown so no popup fires when re-entering
+  const alreadyDone = isLevelDone(levelId);
+  state.enemyHp = alreadyDone ? 0 : level.enemy.hp;
+  if(alreadyDone){
+    if(!state._victoryShownForLevel) state._victoryShownForLevel = new Set();
+    state._victoryShownForLevel.add(levelId);
+  }
 
   // Reset hero HP — health is one-way per level
   state.heroHp = state.heroHpMax;
   updateHeroHpBar();
+
+  // Reset power to 50 at start of level
+  state.power = 50;
+  setPower(50, "neutral");
 
   // Reset sprite animation classes
   const heroImg    = $("heroGif");
@@ -3698,6 +4164,71 @@ function drainVillainHp(onComplete){
   setTimeout(onComplete, 850);
 }
 
+// ── CHALLENGE COMPLETION ──────────────────────────────
+
+// Called when the player answers a challenge correctly.
+// Awards XP/coins, deals damage to the enemy, saves state.
+function markComplete(levelId, ch, message, withDamage=true){
+  const key = `L${levelId}:${ch.id}`;
+  if(state.completed.has(key)) return; // already done — skip
+
+  // Guests cannot complete levels beyond 1
+  if(state.isGuest && levelId !== 1) return;
+
+  state.completed.add(key);
+  state.xp    += ch.xp    || 0;
+  state.coins += ch.coins || 0;
+
+  // No per-question HP damage — villain HP only drains when ALL questions done
+  // Just animate the hero attacking / power up
+  powerUp(10);
+  floatReward($("heroFloatZone"), `+${ch.xp||0}XP +${ch.coins||0}🪙`, "good");
+  // Visual feedback: show a partial villain HP drain proportional to progress
+  if(withDamage){
+    const challenges = _pickedChallenges[levelId] || [];
+    const doneCount = challenges.filter(c => state.completed.has(`L${levelId}:${c.id}`)).length;
+    const total = challenges.length;
+    // Partial HP bar — reflects % of questions answered, but doesn't hit 0 until all done
+    if(total > 0){
+      const pct = Math.max(5, ((total - doneCount) / total) * 100); // never actually 0 yet
+      const fill = $("villainHpFill");
+      if(fill){
+        fill.style.width = pct + "%";
+        fill.style.background = pct < 25
+          ? "linear-gradient(90deg,#ff1a1a,#ff6600)"
+          : "linear-gradient(90deg,#ff3d3d,#ffcc00)";
+      }
+      state.enemyHp = Math.ceil((pct / 100) * state.enemyHpMax);
+      $("enemyHp").textContent = `${state.enemyHp}/${state.enemyHpMax}`;
+    }
+  }
+
+  toast("✅","Cleared", message);
+
+  renderTop();
+
+  const level = LEVELS.find(l => l.id === levelId);
+  renderChallenges(level);
+  renderQuestHeader(level);
+
+  // Unlock next level when this one is fully done
+  if(!state.isGuest){
+    if(isLevelDone(levelId) && state.unlockedLevel < levelId + 1 && levelId < LEVELS.length){
+      state.unlockedLevel = levelId + 1;
+    }
+  } else {
+    state.unlockedLevel = 1; // guests always capped at 1
+  }
+
+  saveStateDebounced();
+
+  // Only force enemy HP to 0 when ALL 10 questions are answered
+  if(isLevelDone(levelId) && state.enemyHp > 0){
+    state.enemyHp = 0;
+    updateEnemyUI(); // this triggers onEnemyDefeated → popup
+  }
+}
+
 // Show villain "I'll be back" popup, then hero victory popup,
 // then show next-level button and resume game.
 function showDefeatSequence(level){
@@ -3762,6 +4293,11 @@ $("btnDismissVictory").addEventListener("click", () => {
 });
 
 function onEnemyDefeated(level){
+  // If this level was already completed before (re-opening), skip all popups
+  if(state._victoryShownForLevel && state._victoryShownForLevel.has(level.id)){
+    return; // already showed victory; don't repeat popups
+  }
+
   // Play win SFX + sprite animations
   showWinEffect(level.title);
 
@@ -3774,6 +4310,8 @@ function onEnemyDefeated(level){
       toast("🔐","Login required","Login required to unlock new levels.");
     }
     // Still show defeat sequence for guest on L1
+    if(!state._victoryShownForLevel) state._victoryShownForLevel = new Set();
+    state._victoryShownForLevel.add(level.id);
     setTimeout(() => showDefeatSequence(level), 800);
     return;
   }
@@ -3785,9 +4323,824 @@ function onEnemyDefeated(level){
     renderLevels();
   }
 
-  // Always show the villain retreat → hero victory sequence
-  // (Season 2 splash / certificate shown after "Continue" is clicked)
+  // Mark that we've shown victory for this level this session
+  if(!state._victoryShownForLevel) state._victoryShownForLevel = new Set();
+  state._victoryShownForLevel.add(level.id);
+
+  // Show the villain retreat → hero victory sequence
   setTimeout(() => showDefeatSequence(level), 800);
+}
+
+// ── HERO DEATH → RESTART LEVEL ───────────────────────
+// Villain taunt quotes shown on the defeat popup
+const VILLAIN_DEFEAT_QUOTES = {
+  1: '"Did you really think you could challenge the Goblin of Confusion? Learn your types!"',
+  2: '"You cannot out-loop the Infinite Slime. I will loop forever while you restart!"',
+  3: '"The Null Wraith returns your function… undefined! Come back when you understand return."',
+  4: '"You are out of bounds, hero. The Index Demon has claimed you!"',
+  5: '"Every key has its value — and yours is zero. The Null Architect reigns!"',
+  6: '"Your exception was not caught. The Exception Lord consumes you!"',
+};
+
+function showHeroDeathAndRestart(){
+  const levelId = state.currentLevel;
+  if(!levelId) return;
+
+  const level = LEVELS.find(l => l.id === levelId);
+  if(!level) return;
+
+  // Play lose sfx + villain attack animation
+  AUDIO.playLose();
+  playAnim($("villainGif"), "villainAttack", 600);
+  playAnim($("heroGif"), "heroHurt", 600);
+
+  // Populate defeat popup
+  $("defeatVillainImg").src = LOSE_IMG_ASSET;
+  $("defeatSubtitle").textContent = `${level.enemy.name} has defeated you!`;
+  $("defeatQuote").textContent = VILLAIN_DEFEAT_QUOTES[levelId] ||
+    '"Did you really think you could challenge me? Return when you are stronger!"';
+
+  // Show stats: questions answered, coins remaining
+  const challenges = _pickedChallenges[levelId] || [];
+  const doneCount = challenges.filter(ch => state.completed.has(`L${levelId}:${ch.id}`)).length;
+  $("defeatStats").innerHTML = `
+    <div class="d-stat"><b>${doneCount}/${challenges.length}</b>Questions done</div>
+    <div class="d-stat"><b>${state.coins}</b>Coins left</div>
+    <div class="d-stat"><b>0</b>HP remaining</div>
+  `;
+
+  // Show the defeat popup
+  setTimeout(() => {
+    $("heroDefeatedPopup").classList.add("show");
+  }, 500);
+}
+
+// ── DEFEAT POPUP BUTTON HANDLERS ──────────────────────
+
+// Refill power for 40 coins
+$("btnRefillPower").addEventListener("click", () => {
+  AUDIO.playClick();
+  if(state.coins >= 40){
+    state.coins -= 40;
+    state.power = 100;
+    setPower(100, "up");
+    renderTop();
+    saveStateDebounced();
+    $("heroDefeatedPopup").classList.remove("show");
+    toast("⚡","Power Restored!","Continue your quest!");
+  } else {
+    toast("❌","Not enough coins","You need 40 coins to refill power.");
+  }
+});
+
+// Restart the level
+$("btnRestartLevel").addEventListener("click", () => {
+  AUDIO.playClick();
+  $("heroDefeatedPopup").classList.remove("show");
+
+  const levelId = state.currentLevel;
+  if(!levelId) return;
+
+  // Reset: remove completed keys for this level so questions restart
+  const challenges = _pickedChallenges[levelId] || [];
+  challenges.forEach(ch => state.completed.delete(`L${levelId}:${ch.id}`));
+  delete _pickedChallenges[levelId];
+
+  toast("⚔️","Restarting","Level reset — defeat the villain this time!");
+  setTimeout(() => loadLevel(levelId), 200);
+});
+
+// ── HINT DATA ─────────────────────────────────────────
+// 3 tiered hints per question key (matched by prompt prefix)
+// Cost: hint[0]=10 coins, hint[1]=25 coins, hint[2]=40 coins
+const HINT_COSTS = [10, 25, 40];
+
+// Hint database — keyed by a unique short identifier
+// Each entry: array of 3 progressive hints, cheapest first
+const QUESTION_HINTS = {
+    // Level 1 MCQ hints
+  "Which is a valid JavaScript variable name?": [
+    "Variable names can contain letters, digits, _ and $, but cannot START with a digit.",
+    "Hyphens (-) are not allowed in variable names. Keywords like 'class' are reserved.",
+    "The answer starts with an underscore (_). Underscores are valid at the start of a name."
+  ],
+  "What does typeof 42 return?": [
+    "The typeof operator returns a string describing the data type.",
+    "42 is a numeric value — not an integer or float, JS has one numeric type.",
+    "JavaScript typeof always returns lowercase strings. 42 is a 'number'."
+  ],
+  "Which keyword creates a variable that CANNOT be reassigned?": [
+    "There are three variable keywords: var, let, and const.",
+    "'var' and 'let' can be reassigned. Only one keyword prevents reassignment.",
+    "Think: 'constant' → 'const'. Once set, a const binding cannot be changed."
+  ],
+  "What is the result of typeof '42'?": [
+    "The value '42' has quotes around it — that's important.",
+    "Anything wrapped in quotes is treated as text, not a number.",
+    "Even though it looks like a number, '42' is a string. typeof '42' returns 'string'."
+  ],
+  "Which value represents 'intentionally empty'?": [
+    "Both undefined and null mean 'no value', but one is intentional and one is automatic.",
+    "undefined is set automatically when a variable is declared but not assigned.",
+    "null is used by developers on purpose to say 'this is intentionally empty'."
+  ],
+  "What does 'var' do differently from 'let'?": [
+    "Scope refers to where a variable is accessible. Var and let have different scopes.",
+    "'let' is block-scoped (inside {}). Think about what 'var' is scoped to instead.",
+    "'var' is scoped to the entire function it's declared in, not just the block."
+  ],
+  "Which of these is a string?": [
+    "Strings are text values — they need to be wrapped in quotes.",
+    "Numbers like 42 are numeric. 'true' and 'false' are booleans. Null is null.",
+    "Only values wrapped in single ('') or double (\"\") quotes are strings."
+  ],
+  "What is NaN?": [
+    "NaN stands for an acronym that describes an invalid numeric result.",
+    "NaN = Not a Number. It appears when a math operation fails (like 'abc' / 2).",
+    "Despite meaning 'Not a Number', NaN is actually of the 'number' type in JS."
+  ],
+  "Which operator checks value AND type equality?": [
+    "JavaScript has two equality operators — one loose, one strict.",
+    "== checks value only (and converts types). === checks value AND type.",
+    "The strict equality operator uses three equals signs: ==="
+  ],
+  "What does 'let x;' initialise x to?": [
+    "When you declare a variable without assigning a value, JS sets a default.",
+    "This default is not null or zero — it's a special JS value meaning 'not yet set'.",
+    "Declared but unassigned variables are automatically set to: undefined"
+  ],
+
+  // Additional hints for level challenges
+  "What is the output?\n\nlet x = 5;\nlet y = '5';\nconsole.log(x == y);": [
+    "The == operator performs type coercion — it converts types to compare.",
+    "x is a number, y is a string, but '5' can be converted to number 5.",
+    "Since 5 == 5, the output is true. Use === for strict equality without coercion."
+  ],
+  "Write code that prints: Hello CodeQuest": [
+    "Use console.log() to print messages to the console.",
+    "The message should be wrapped in quotes as a string.",
+    "Simply write: console.log('Hello CodeQuest');"
+  ],
+  "Which loop runs exactly 5 times?": [
+    "Check the loop condition: i starts at 1, runs while i <= 5, increments by 1.",
+    "It will run for i=1,2,3,4,5 — that's 5 iterations.",
+    "All options shown run exactly 5 times, so 'All of these' is correct."
+  ],
+  "What is the output?\n\nlet s = 0;\nfor(let i=1;i<=4;i++) s += i;\nconsole.log(s);": [
+    "The loop adds i to s for i=1,2,3,4.",
+    "Calculate: 0+1=1, +2=3, +3=6, +4=10.",
+    "The sum of numbers 1 through 4 is 10."
+  ],
+  "Write a loop that prints numbers 1 to 3 (each on new line).": [
+    "Use a for loop starting from 1, going up to 3.",
+    "Inside the loop, use console.log(i) to print each number.",
+    "The loop should run for i=1,2,3."
+  ],
+  "Create an array [2,4,6] and print its length.": [
+    "Create an array with const arr = [2,4,6];",
+    "Arrays have a .length property that gives the number of elements.",
+    "This array has 3 elements, so arr.length is 3."
+  ],
+  "What does return do inside a function?": [
+    "return exits the function immediately and sends a value back.",
+    "Code after return in the same block won't execute.",
+    "The returned value can be used by the code that called the function."
+  ],
+  "What is the output?\n\nfunction add(a,b){ return a+b; }\nconsole.log(add(2,3));": [
+    "The function add takes two parameters and returns their sum.",
+    "Calling add(2,3) returns 2+3=5.",
+    "console.log prints the returned value, so output is 5."
+  ],
+  "Write a function square(n) that returns n*n, then print square(4).": [
+    "Define a function with function square(n) { return n*n; }",
+    "Call the function with square(4), which returns 16.",
+    "Use console.log to print the result: console.log(square(4));"
+  ],
+
+  // Additional MCQ hints for complete coverage
+  "Which is a boolean value?": [
+    "Boolean values represent true or false — only two possible values.",
+    "'true' is a string, 1 is a number. true (without quotes) is the boolean true.",
+    "The boolean values are true and false — no quotes, all lowercase."
+  ],
+  "What does Number('7') return?": [
+    "Number() converts strings to numbers when possible.",
+    "'7' is a valid number string, so it converts to the number 7.",
+    "Invalid strings like 'abc' would return NaN, but '7' is valid."
+  ],
+  "Which is NOT a primitive type in JS?": [
+    "Primitive types are: string, number, boolean, undefined, null, symbol, bigint.",
+    "Arrays are objects, not primitives. Objects are complex data structures.",
+    "Only arrays are not primitive — all others listed are primitives."
+  ],
+  "What does String(123) return?": [
+    "String() converts values to strings.",
+    "Numbers convert to their string representation: 123 becomes '123'.",
+    "The result is always a string, wrapped in quotes."
+  ],
+  "Which declaration has block scope?": [
+    "Block scope means the variable only exists inside curly braces {}.",
+    "var is function-scoped. let and const are block-scoped.",
+    "let has block scope — it's not accessible outside its block."
+  ],
+  "What is the result of 10 + '5'?": [
+    "When + involves a string, JavaScript performs string concatenation.",
+    "10 is a number, '5' is a string, so it becomes '105'.",
+    "This is type coercion — the number gets converted to string."
+  ],
+  "Can a const variable be reassigned?": [
+    "const creates a constant binding that cannot be reassigned.",
+    "Once set, a const variable's value cannot change.",
+    "This is false — const variables cannot be reassigned."
+  ],
+  "What does Boolean(0) return?": [
+    "Boolean() converts values to true or false.",
+    "Falsy values (0, '', null, undefined, NaN) become false.",
+    "0 is falsy, so Boolean(0) returns false."
+  ],
+  "Which symbol starts a single-line comment?": [
+    "JavaScript comments start with // for single line or /* */ for multi-line.",
+    "# is for other languages, -- is not valid in JS.",
+    "// starts a single-line comment that continues to end of line."
+  ],
+  "What is typeof undefined?": [
+    "typeof returns a string describing the type of a value.",
+    "undefined has its own type. It's not 'null' or 'object'.",
+    "typeof undefined returns 'undefined' — the string 'undefined'."
+  ],
+
+  // Additional T/F hints for complete coverage
+  "True or False:\n'const' variables cannot be reassigned.": [
+    "const creates a constant that cannot be changed after initialization.",
+    "Once assigned, a const variable's value is locked.",
+    "This is true — const variables cannot be reassigned."
+  ],
+  "True or False:\nundefined and null are the same value.": [
+    "undefined means 'not assigned', null means 'intentionally empty'.",
+    "They are different values with different meanings.",
+    "This is false — undefined and null are not the same."
+  ],
+  "True or False:\nBoolean(1) returns true.": [
+    "Boolean() converts to true/false. Truthy values become true.",
+    "1 is truthy (non-zero numbers are truthy).",
+    "This is true — Boolean(1) returns true."
+  ],
+  "True or False:\n10 + '5' equals 15 in JavaScript.": [
+    "When + involves a string, it performs concatenation, not addition.",
+    "10 + '5' becomes the string '105', not the number 15.",
+    "This is false — it equals '105', not 15."
+  ],
+  "True or False:\n'let' has block scope.": [
+    "Block scope means variables are only accessible inside {} blocks.",
+    "let and const are block-scoped, var is function-scoped.",
+    "This is true — let has block scope."
+  ],
+  "True or False:\nNaN === NaN is true.": [
+    "NaN represents 'Not a Number' — it's never equal to itself.",
+    "NaN === NaN is always false, even though it seems logical.",
+    "This is false — NaN is not equal to NaN."
+  ],
+  "True or False:\nYou can declare a variable without a value using 'let'.": [
+    "Variables can be declared without assignment — they get undefined.",
+    "let x; is valid and x becomes undefined.",
+    "This is true — you can declare let variables without values."
+  ],
+  "True or False:\ntypeof 'hello' returns 'string'.": [
+    "typeof returns the type as a string.",
+    "Strings have type 'string'.",
+    "This is true — typeof 'hello' returns 'string'."
+  ],
+  "True or False:\nString(42) returns 42.": [
+    "String() converts to string, so 42 becomes '42'.",
+    "The result is a string, not a number.",
+    "This is false — String(42) returns '42', not 42."
+  ],
+  "True or False:\nJavaScript is a statically typed language.": [
+    "Statically typed means types are checked at compile time.",
+    "JavaScript is dynamically typed — types are checked at runtime.",
+    "This is false — JavaScript is dynamically typed."
+  ],
+  "True or False:\n0 == false is true in JavaScript.": [
+    "== performs type coercion. 0 converts to false in boolean context.",
+    "Both 0 and false are falsy, so 0 == false is true.",
+    "This is true — loose equality coerces types."
+  ],
+  "True or False:\n'5' === 5 is true.": [
+    "=== checks value AND type — no coercion.",
+    "'5' is string, 5 is number — different types.",
+    "This is false — strict equality requires same type."
+  ],
+  "True or False:\nBoolean('') returns false.": [
+    "Boolean() converts to true/false. Empty string is falsy.",
+    "Falsy values: '', 0, null, undefined, NaN, false.",
+    "This is true — Boolean('') returns false."
+  ],
+  "True or False:\nconst must always be initialised.": [
+    "const requires a value at declaration time.",
+    "let and var can be declared without value, but const cannot.",
+    "This is true — const must be initialized."
+  ],
+  "True or False:\nNumber('abc') returns 0.": [
+    "Number() converts strings to numbers when possible.",
+    "'abc' is not a valid number, so it returns NaN.",
+    "This is false — Number('abc') returns NaN, not 0."
+  ],
+  "True or False:\ntypeof [] returns 'array'.": [
+    "Arrays are objects in JavaScript.",
+    "typeof [] returns 'object', not 'array'.",
+    "This is false — arrays are typeof 'object'."
+  ],
+  "True or False:\nA 'while' loop can run zero times.": [
+    "while loops check condition before each iteration.",
+    "If condition is false initially, the loop never runs.",
+    "This is true — while loops can run zero times."
+  ],
+
+  // Level 2 MCQ hints
+  "Which loop is best when you know how many times to repeat?": [
+    "When you know the exact number of iterations, use a count-based loop.",
+    "The for loop is designed for known iteration counts.",
+    "for loops are best when you know how many times to repeat."
+  ],
+  "Which loop runs exactly 5 times with for(let i=1; ...)?": [
+    "for(let i=1; i<=5; i++) starts at 1, runs while i<=5, increments by 1.",
+    "It runs for i=1,2,3,4,5 — exactly 5 times.",
+    "i<=5 gives 5 iterations when starting from 1."
+  ],
+  "What is the correct for-of syntax?": [
+    "for-of iterates over iterable values (arrays, strings, etc.).",
+    "The syntax is: for(variable of iterable)",
+    "for(i of arr) is the correct for-of syntax."
+  ],
+  "Which array method executes a function for every item?": [
+    "forEach() calls a function once for each array element.",
+    "It doesn't return a new array, just executes the function.",
+    "forEach() executes a function for every item."
+  ],
+  "What does for...in iterate over?": [
+    "for-in iterates over object properties/keys.",
+    "For arrays, it iterates over indices (0,1,2,...).",
+    "for...in iterates over object keys."
+  ],
+  "A do...while loop always runs at least:": [
+    "do-while checks condition AFTER the first execution.",
+    "The body always runs once, then condition is checked.",
+    "do...while always runs at least 1 time."
+  ],
+  "What is i++ equivalent to?": [
+    "++ is the increment operator, adding 1 to the variable.",
+    "i++ increases i by 1.",
+    "i++ is equivalent to i = i + 1."
+  ],
+  "Which will create an infinite loop?": [
+    "Infinite loops have conditions that never become false.",
+    "while(true) never stops, for(;;) with no break never stops.",
+    "Both while(true) and for(;;) without break create infinite loops."
+  ],
+  "What does arr.length return?": [
+    "length is a property that gives the number of elements.",
+    "For [a,b,c], length is 3.",
+    "arr.length returns the number of items in the array."
+  ],
+  "for(let i=0; i<3; i++) runs how many times?": [
+    "Starts at 0, runs while i<3, increments by 1.",
+    "Runs for i=0,1,2 — that's 3 times.",
+    "i<3 with i starting at 0 runs 3 times."
+  ],
+  "Which loop checks condition AFTER running body?": [
+    "Most loops check condition before. do-while checks after.",
+    "do-while always runs body once, then checks condition.",
+    "do...while checks condition after running the body."
+  ],
+  "What is the output index range for a 3-item array?": [
+    "Array indices start at 0.",
+    "For 3 items, indices are 0, 1, 2.",
+    "3-item array has indices 0 to 2."
+  ],
+  "Which keyword skips the rest of a loop body but continues looping?": [
+    "continue skips current iteration and moves to next.",
+    "break exits the loop entirely.",
+    "continue skips rest of body but continues looping."
+  ],
+  "for(const x of [1,2,3]) — what is x on the first iteration?": [
+    "for-of gives the actual values, not indices.",
+    "First value in [1,2,3] is 1.",
+    "x is 1 on the first iteration."
+  ],
+  "arr.forEach(fn) returns:": [
+    "forEach executes a function for each element.",
+    "It doesn't create a new array or return anything useful.",
+    "forEach returns undefined."
+  ],
+  "What is i-- equivalent to?": [
+    "-- is the decrement operator, subtracting 1.",
+    "i-- decreases i by 1.",
+    "i-- is equivalent to i = i - 1."
+  ],
+  "for(let i=10; i>0; i-=3) — how many iterations?": [
+    "Starts at 10, subtracts 3 each time, stops when i <= 0.",
+    "10→7→4→1→-2: runs 4 times before i=-2 <=0.",
+    "Runs 4 iterations: 10,7,4,1."
+  ],
+  "Which iterates over array VALUES (not indices)?": [
+    "for-in gives indices/keys. for-of gives values.",
+    "for-of iterates over the actual array elements.",
+    "for...of iterates over array values."
+  ],
+
+  // Level 3 MCQ hints
+  "A variable declared inside a function is:": [
+    "Variables declared inside a function are scoped to that function.",
+    "They can't be accessed from outside the function.",
+    "Variables inside a function are local/function-scoped."
+  ],
+  "What is a 'higher-order function'?": [
+    "Higher-order functions work with other functions.",
+    "They can take functions as arguments or return functions.",
+    "A function that takes or returns another function."
+  ],
+  "Which syntax defines a named function?": [
+    "Named functions use the function keyword with a name.",
+    "function f(){} creates a named function.",
+    "function f(){} defines a named function."
+  ],
+  "What are function parameters?": [
+    "Parameters are the variables listed in the function definition.",
+    "They receive the values passed when the function is called.",
+    "Values passed when calling the function."
+  ],
+  "Which is a function expression?": [
+    "Function expressions assign a function to a variable.",
+    "const add = function(){} is a function expression.",
+    "const add = function(){} is a function expression."
+  ],
+  "What is recursion?": [
+    "Recursion is when a function calls itself.",
+    "It can solve problems by breaking them into smaller versions.",
+    "A function calling itself."
+  ],
+  "Which creates a function with a default parameter?": [
+    "Default parameters provide fallback values.",
+    "function f(x=0){} sets x to 0 if not provided.",
+    "function f(x=0){} creates a function with default parameter."
+  ],
+  "Can a function return another function?": [
+    "Functions are first-class citizens in JavaScript.",
+    "They can be returned just like any other value.",
+    "Yes, functions can return other functions."
+  ],
+  "What is a 'callback'?": [
+    "Callbacks are functions passed to other functions.",
+    "They get called later, often asynchronously.",
+    "A function passed as an argument to another function."
+  ],
+  "Which is an IIFE (immediately invoked function)?": [
+    "IIFE runs immediately after definition.",
+    "Wrapped in parentheses and followed by ().",
+    "(function(){})() is an IIFE."
+  ],
+  "In 'const f = (a,b) => a+b', how many parameters does f have?": [
+    "Arrow function parameters are listed before =>.",
+    "(a,b) shows two parameters: a and b.",
+    "f has 2 parameters."
+  ],
+  "What keyword is NOT needed in a single-expression arrow function body?": [
+    "Single-expression arrows don't need return or braces.",
+    "Just the expression after => is returned.",
+    "return is not needed in single-expression arrow functions."
+  ],
+  "Which is a pure function?": [
+    "Pure functions have no side effects and consistent output.",
+    "Same input always gives same output, no external changes.",
+    "Returns same output for same input (no side effects)."
+  ],
+  "What is 'function hoisting'?": [
+    "Hoisting moves declarations to the top of their scope.",
+    "Function declarations are hoisted, can be called before definition.",
+    "Functions moved to top of scope at runtime."
+  ],
+  "Arguments object is available in:": [
+    "arguments is an array-like object of passed arguments.",
+    "Available in regular functions, not arrow functions.",
+    "Regular functions have the arguments object."
+  ],
+  "How do you call a function named 'greet' with argument 'Alice'?": [
+    "Function calls use parentheses with arguments inside.",
+    "greet('Alice') calls the function with 'Alice'.",
+    "greet('Alice') is the correct syntax."
+  ],
+  "What is a closure?": [
+    "Closures capture variables from their outer scope.",
+    "Inner functions remember variables from where they were defined.",
+    "A function accessing variables from its outer scope."
+  ],
+
+  // Level 3 T/F hints
+  "True or False:\nA function can return another function.": [
+    "Functions are values in JavaScript.",
+    "They can be returned from other functions.",
+    "This is true — functions can return functions."
+  ],
+  "True or False:\nArrow functions have their own 'arguments' object.": [
+    "Arrow functions don't have their own arguments object.",
+    "Use rest parameters ...args instead.",
+    "This is false — arrow functions don't have arguments."
+  ],
+  "True or False:\nA function with no return statement returns undefined.": [
+    "Functions without return automatically return undefined.",
+    "All functions return something, even if not specified.",
+    "This is true — no return means undefined."
+  ],
+  "True or False:\nFunction declarations are hoisted.": [
+    "Function declarations can be called before they're defined.",
+    "Hoisting moves them to the top of their scope.",
+    "This is true — function declarations are hoisted."
+  ],
+  "True or False:\nParameters and arguments are the same thing.": [
+    "Parameters are in the function definition.",
+    "Arguments are the values passed when calling.",
+    "This is false — parameters and arguments are different."
+  ],
+  "True or False:\nA function can have default parameter values.": [
+    "Default parameters provide fallback values.",
+    "function f(x=0) sets default if x not provided.",
+    "This is true — functions can have default parameters."
+  ],
+  "True or False:\nArrow functions and regular functions are identical in every way.": [
+    "Arrow functions have different this binding and no arguments.",
+    "They behave differently in many contexts.",
+    "This is false — they are not identical."
+  ],
+  "True or False:\nYou can pass a function as an argument to another function.": [
+    "Functions are first-class citizens.",
+    "They can be passed just like any other value.",
+    "This is true — functions can be passed as arguments."
+  ],
+  "True or False:\nRecursion is when a function calls itself.": [
+    "Recursion solves problems by self-reference.",
+    "A function calling itself is recursion.",
+    "This is true — recursion is self-calling."
+  ],
+  "True or False:\nFunction expressions are hoisted like function declarations.": [
+    "Function expressions are not hoisted.",
+    "Only function declarations are hoisted.",
+    "This is false — expressions are not hoisted."
+  ],
+  "True or False:\n'const f = () => 42' is a valid arrow function.": [
+    "Arrow functions can be assigned to variables.",
+    "const f = () => 42 is valid syntax.",
+    "This is true — it's a valid arrow function."
+  ],
+  "True or False:\nA function must always have a return statement.": [
+    "Functions can return undefined without return.",
+    "return is optional.",
+    "This is false — return is not required."
+  ],
+  "True or False:\nClosures can access variables from their outer scope.": [
+    "Closures capture their lexical environment.",
+    "They remember variables from where they were defined.",
+    "This is true — closures access outer scope variables."
+  ],
+  "True or False:\nYou can name an arrow function directly (e.g., arrow add = ...).": [
+    "Arrow functions are always anonymous.",
+    "They can't be named directly like function declarations.",
+    "This is false — arrow functions can't be named directly."
+  ],
+  "True or False:\nA function can accept any number of arguments.": [
+    "Functions can use rest parameters or arguments object.",
+    "They can accept variable numbers of arguments.",
+    "This is true — functions can accept any number of arguments."
+  ],
+  "True or False:\n'return' can be used outside a function.": [
+    "return is only valid inside functions.",
+    "Using return outside a function is a syntax error.",
+    "This is false — return only works inside functions."
+  ],
+  "True or False:\nA function expression can be stored in a variable.": [
+    "Function expressions are assigned to variables.",
+    "const f = function(){} stores a function expression.",
+    "This is true — expressions can be stored in variables."
+  ],
+  "True or False:\nJavaScript functions are first-class citizens.": [
+    "First-class means functions can be treated like values.",
+    "They can be assigned, passed, and returned.",
+    "This is true — JS functions are first-class citizens."
+  ],
+  "True or False:\nDefault parameters are used when an argument is undefined.": [
+    "Default parameters kick in when argument is undefined.",
+    "Not when it's null or other falsy values.",
+    "This is true — defaults are used for undefined arguments."
+  ],
+  "True or False:\nAn IIFE runs once automatically.": [
+    "IIFE stands for Immediately Invoked Function Expression.",
+    "The () at the end calls it immediately.",
+    "This is true — IIFEs run once automatically."
+  ],
+
+  // Level 4 MCQ hints
+  "Which method adds an element to the END of an array?": [
+    "push() adds elements to the end of an array.",
+    "It modifies the original array and returns the new length.",
+    "push() adds an element to the END of an array."
+  ],
+  "What does arr[arr.length - 1] return?": [
+    "arr.length gives the number of elements.",
+    "arr.length - 1 is the index of the last element.",
+    "arr[arr.length - 1] returns the last element."
+  ],
+  "What does Array.map() return?": [
+    "map() transforms each element and returns a new array.",
+    "It doesn't modify the original array.",
+    "A new array with transformed items."
+  ],
+  "What does Array.find() return?": [
+    "find() returns the first element that matches the condition.",
+    "Not all matches, just the first one.",
+    "The first matching item."
+  ],
+  "Which method removes the LAST element?": [
+    "pop() removes and returns the last element.",
+    "It modifies the original array.",
+    "pop() removes the LAST element."
+  ],
+  "What does Array.filter() return?": [
+    "filter() creates a new array with elements that pass the test.",
+    "It doesn't modify the original array.",
+    "New array of matches."
+  ],
+  "What does Array.reduce() do?": [
+    "reduce() combines all elements into a single value.",
+    "It applies a function to an accumulator and each element.",
+    "Reduces to a single value."
+  ],
+  "Which adds an element to the BEGINNING?": [
+    "unshift() adds elements to the beginning of an array.",
+    "It modifies the original array.",
+    "unshift() adds an element to the BEGINNING."
+  ],
+  "What does Array.includes() return?": [
+    "includes() checks if an array contains a value.",
+    "It returns true or false.",
+    "true or false."
+  ],
+  "What does Array.indexOf() return if item is not found?": [
+    "indexOf() returns the index of the item.",
+    "If not found, it returns -1.",
+    "-1 if item is not found."
+  ],
+
+  // Level 1 T/F hints
+  "True or False:\nJavaScript variable names can start with a number.": [
+    "Think about what makes a valid identifier — letters, _, $, and numbers.",
+    "Numbers at the start would confuse the parser (is it a variable or a number literal?).",
+    "Variable names CANNOT start with a number. '2name' is invalid. '_name2' is fine."
+  ],
+  "True or False:\n'===' checks both value and type.": [
+    "There are two equality operators in JS: == and ===.",
+    "== is loose (type coercion). === is strict — no coercion.",
+    "This is TRUE. === checks both value AND type."
+  ],
+  "True or False:\n'var' is block-scoped.": [
+    "Block scope means the variable only lives inside curly braces {}.",
+    "var was the original JS keyword before let/const. It has a different scope.",
+    "This is FALSE. var is function-scoped, not block-scoped. Use let for block scope."
+  ],
+  "True or False:\ntypeof null returns 'null'.": [
+    "typeof returns a string. The question is which string it returns for null.",
+    "This is a famous JavaScript quirk — the result is NOT what you'd expect.",
+    "This is FALSE. typeof null returns 'object' — this is a long-standing JS bug."
+  ],
+
+  // Level 2 MCQ hints
+  "Which loop runs WHILE a condition is true?": [
+    "There are several loop types: for, while, do-while, for-of, for-in.",
+    "Some loops are count-based, others condition-based.",
+    "The 'while' loop repeats as long as its condition stays true."
+  ],
+  "What does 'break' do in a loop?": [
+    "break and continue are both loop control keywords — they do different things.",
+    "One of them skips the current iteration; the other stops the loop completely.",
+    "'break' exits the loop entirely. 'continue' only skips the current iteration."
+  ],
+  "What does 'continue' do inside a loop?": [
+    "continue affects only the current iteration, not the whole loop.",
+    "After continue, the loop condition is checked again and the loop may keep running.",
+    "'continue' skips the rest of the current iteration and moves to the next one."
+  ],
+
+  // Level 3 MCQ hints
+  "What does 'return' do inside a function?": [
+    "Functions can produce output — the keyword that controls this is important.",
+    "When return is reached, the function immediately stops and sends a value back.",
+    "'return' exits the function and passes a value back to wherever it was called."
+  ],
+  "Which is a valid arrow function?": [
+    "Arrow functions use the => syntax. Regular functions use the 'function' keyword.",
+    "An arrow function needs to be assigned to a variable or used as an expression.",
+    "const f = () => {} is the correct arrow function syntax."
+  ],
+  "What does a function return if no return statement exists?": [
+    "Every function in JavaScript returns something, even without a return statement.",
+    "The default return value is not null or zero.",
+    "Functions without a return statement automatically return: undefined"
+  ],
+
+  // Generic fallback hints (used when no specific hint found)
+  "__default_mcq__": [
+    "Read all options carefully before selecting — eliminate obviously wrong ones first.",
+    "Think about the core concept being tested. What does the question really ask?",
+    "Narrow it down: which two options sound most plausible? Then pick between them."
+  ],
+  "__default_tf__": [
+    "Think of a concrete code example — would this statement hold true for it?",
+    "Consider edge cases — if one case breaks the rule, the statement is false.",
+    "Trust your intuition: have you seen code that contradicts this statement?"
+  ],
+  "__default_code__": [
+    "Trace through the code mentally, line by line, tracking each variable's value.",
+    "Pay attention to operator precedence and type coercion — JS can surprise you.",
+    "Run the logic in your head for the simplest case first, then check edge cases."
+  ],
+};
+
+// Track which hints have been shown per question per level session
+// Key: "L{levelId}:{questionId}", value: number of hints already revealed
+const _hintState = {};
+
+function getHintsForQuestion(ch){
+  // Try exact prompt match first
+  const hints = QUESTION_HINTS[ch.prompt];
+  if(hints) return hints;
+  // Fallback by type
+  if(ch.type === "mcq") return QUESTION_HINTS["__default_mcq__"];
+  if(ch.type === "predict" || ch.type === "run") return QUESTION_HINTS["__default_code__"];
+  return QUESTION_HINTS["__default_tf__"];
+}
+
+function showHintForQuestion(levelId, ch, hintContainer){
+  const hintKey = `L${levelId}:${ch.id}`;
+  const revealed = _hintState[hintKey] || 0;
+  const hints = getHintsForQuestion(ch);
+
+  if(revealed >= hints.length){
+    toast("💡","No more hints","All hints for this question have been revealed!");
+    return;
+  }
+
+  const cost = HINT_COSTS[revealed];
+  if(state.coins < cost){
+    toast("🪙","Not enough coins",`You need ${cost} coins for the next hint. You have ${state.coins}.`);
+    return;
+  }
+
+  // Deduct coins
+  state.coins -= cost;
+  _hintState[hintKey] = revealed + 1;
+  renderTop();
+  saveStateDebounced();
+
+  // Build hint display
+  const hintEl = document.createElement("div");
+  hintEl.className = "hint-reveal";
+  hintEl.style.cssText = `
+    margin-top:8px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(255,211,90,.35);
+    background:rgba(255,204,0,.08);
+    font-size:12.5px;
+    color:rgba(255,220,120,.92);
+    line-height:1.5;
+    animation: pop .25s ease;
+  `;
+  hintEl.innerHTML = `<span style="font-weight:700;color:var(--gold);">💡 Hint ${revealed+1}:</span> ${escapeHtml(hints[revealed])}`;
+  hintContainer.appendChild(hintEl);
+
+  toast("💡","Hint revealed!",`−${cost} coins spent. ${hints.length - (revealed+1)} hint(s) remaining.`);
+  floatReward($("heroFloatZone"), `−${cost}🪙`, "bad");
+
+  // Update the hint button label/cost
+  updateHintButtonState(levelId, ch, hintContainer.parentElement);
+}
+
+function updateHintButtonState(levelId, ch, cardEl){
+  if(!cardEl) return;
+  const hintKey = `L${levelId}:${ch.id}`;
+  const revealed = _hintState[hintKey] || 0;
+  const hints = getHintsForQuestion(ch);
+  const btn = cardEl.querySelector(".hint-btn");
+  if(!btn) return;
+
+  if(revealed >= hints.length){
+    btn.textContent = "💡 No more hints";
+    btn.disabled = true;
+    btn.style.opacity = "0.5";
+  } else {
+    const nextCost = HINT_COSTS[revealed];
+    btn.textContent = `💡 Hint (${nextCost} 🪙)`;
+    btn.disabled = false;
+    btn.style.opacity = "1";
+  }
 }
 
 // ── SANDBOXED JS RUNNER ───────────────────────────────
@@ -3819,6 +5172,164 @@ function safeRunJS(code){
 // ── MODAL HELPERS ─────────────────────────────────────
 function openModal(id){ $(id).classList.add("show"); }
 function closeModal(id){ $(id).classList.remove("show"); }
+
+// ── DAILY CHALLENGE ────────────────────────────────────
+const DAILY_KEY="cq_daily_done";
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function isDailyDone(){
+  if(state.isGuest) return false;
+  try{
+    // Check server-stored date from backend
+    const serverDate=state.daily_challenge_done||"";
+    return serverDate===todayStr();
+  }catch(e){return false;}
+}
+function markDailyDone(){
+  if(state.isGuest) return;
+  try{
+    // Update local state with today's date
+    state.daily_challenge_done=todayStr();
+    localStorage.setItem(DAILY_KEY,todayStr());
+  }catch(e){}
+}
+
+// Daily questions for 4 weeks (different question each day)
+const DAILY_QUESTIONS_WEEKS=[
+  // WEEK 1
+  [
+    {title:'Sunday Sprint',    prompt:"console.log([...'hello'].length);",   type:'predict',answer:'5',     xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(0.1+0.2===0.3);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'Which creates a unique-value array?',   type:'mcq',options:['Array.unique()','[...new Set(arr)]','arr.dedup()','arr.filter()'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"const f=()=>{};\nconsole.log(typeof f);",type:'predict',answer:'function',xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(!!null);",                   type:'predict',answer:'false', xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which loop iterates over object KEYS?',  type:'mcq',options:['for...of','forEach','for...in','while'],answerIndex:2,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log([1,2,3].reverse()[0]);",     type:'predict',answer:'3',     xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 2
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(typeof []);",               type:'predict',answer:'object',xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(Boolean(0));",              type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .map() return?',              type:'mcq',options:['A number','A new array','undefined','null'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"console.log('5' - 2);",                 type:'predict',answer:'3',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(null == undefined);",       type:'predict',answer:'true',  xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which keyword creates block scope?',    type:'mcq',options:['var','function','let','function*'],answerIndex:2,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log('hello'.toUpperCase());",   type:'predict',answer:'HELLO', xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 3
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(10 % 3);",                 type:'predict',answer:'1',     xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(!!'');",                    type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .filter() do?',               type:'mcq',options:['Changes items','Removes items','Returns new array with items that pass test','All of above'],answerIndex:2,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"const x = {a:1}; console.log(x.a);",   type:'predict',answer:'1',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log(typeof undefined);",        type:'predict',answer:'undefined',xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which returns the array length?',       type:'mcq',options:['.size','.length','.count','.width'],answerIndex:1,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log([1,2,3].join(','));",       type:'predict',answer:'1,2,3', xpBonus:50,coinBonus:50},
+  ],
+  // WEEK 4
+  [
+    {title:'Sunday Sprint',    prompt:"console.log(true && false);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+    {title:'Monday Mission',   prompt:"console.log(2 ** 3);",                  type:'predict',answer:'8',     xpBonus:40,coinBonus:50},
+    {title:'Tuesday Trial',    prompt:'What does .reduce() do?',               type:'mcq',options:['Filters array','Transforms to single value','Maps each item','Sorts array'],answerIndex:1,xpBonus:40,coinBonus:50},
+    {title:'Wednesday War',    prompt:"console.log([1,2,3][1]);",              type:'predict',answer:'2',     xpBonus:45,coinBonus:50},
+    {title:'Thursday Thunder', prompt:"console.log('3' + 2);",                 type:'predict',answer:'32',    xpBonus:45,coinBonus:50},
+    {title:'Friday Fire',      prompt:'Which method removes first item?',      type:'mcq',options:['.pop()','.shift()','.slice()','.splice()'],answerIndex:1,xpBonus:50,coinBonus:50},
+    {title:'Saturday Showdown',prompt:"console.log(parseInt('42'));",          type:'predict',answer:'42',    xpBonus:50,coinBonus:50},
+  ],
+];
+
+// Query bank for random daily questions per user
+const DAILY_QUESTION_POOL=[
+  {title:'Quick Test 1',    prompt:"console.log([...'hello'].length);",   type:'predict',answer:'5',     xpBonus:40,coinBonus:50},
+  {title:'Quick Test 2',    prompt:"console.log(0.1+0.2===0.3);",          type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 3',    prompt:'Which creates a unique-value array?',   type:'mcq',options:['Array.unique()','[...new Set(arr)]','arr.dedup()','arr.filter()'],answerIndex:1,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 4',    prompt:"const f=()=>{};\nconsole.log(typeof f);",type:'predict',answer:'function',xpBonus:45,coinBonus:50},
+  {title:'Quick Test 5',    prompt:"console.log(!!null);",                   type:'predict',answer:'false', xpBonus:45,coinBonus:50},
+  {title:'Quick Test 6',    prompt:'Which loop iterates over object KEYS?',  type:'mcq',options:['for...of','forEach','for...in','while'],answerIndex:2,xpBonus:50,coinBonus:50},
+  {title:'Quick Test 7',    prompt:"console.log([1,2,3].reverse()[0]);",     type:'predict',answer:'3',     xpBonus:50,coinBonus:50},
+  {title:'Quick Test 8',    prompt:"console.log(typeof []);",               type:'predict',answer:'object',xpBonus:40,coinBonus:50},
+  {title:'Quick Test 9',    prompt:"console.log(Boolean(0));",              type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 10',   prompt:'What does .map() return?',              type:'mcq',options:['A number','A new array','undefined','null'],answerIndex:1,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 11',   prompt:"console.log('5' - 2);",                 type:'predict',answer:'3',     xpBonus:45,coinBonus:50},
+  {title:'Quick Test 12',   prompt:"console.log(null == undefined);",       type:'predict',answer:'true',  xpBonus:45,coinBonus:50},
+  {title:'Quick Test 13',   prompt:'Which keyword creates block scope?',    type:'mcq',options:['var','function','let','function*'],answerIndex:2,xpBonus:50,coinBonus:50},
+  {title:'Quick Test 14',   prompt:"console.log('hello'.toUpperCase());",   type:'predict',answer:'HELLO', xpBonus:50,coinBonus:50},
+  {title:'Quick Test 15',   prompt:"console.log(10 % 3);",                 type:'predict',answer:'1',     xpBonus:40,coinBonus:50},
+  {title:'Quick Test 16',   prompt:"console.log(!!'');",                    type:'predict',answer:'false', xpBonus:40,coinBonus:50},
+  {title:'Quick Test 17',   prompt:'What does .filter() do?',               type:'mcq',options:['Changes items','Removes items','Returns new array with items that pass test','All of above'],answerIndex:2,xpBonus:40,coinBonus:50},
+  {title:'Quick Test 18',   prompt:"const x = {a:1}; console.log(x.a);",   type:'predict',answer:'1',     xpBonus:45,coinBonus:50},
+  {title:'Quick Test 19',   prompt:"console.log(typeof undefined);",        type:'predict',answer:'undefined',xpBonus:45,coinBonus:50},
+  {title:'Quick Test 20',   prompt:'Which returns the array length?',       type:'mcq',options:['.size','.length','.count','.width'],answerIndex:1,xpBonus:50,coinBonus:50},
+];
+
+function getDailyQuestion(){
+  // Generate seeded random index based on user + today's date
+  // This ensures each user gets a consistent question throughout the day
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const userId=state.authEmail || state.profile?.name || 'guest';
+  const seed=userId+dateStr;
+  
+  // Simple hash function for seeding
+  let hash=0;
+  for(let i=0;i<seed.length;i++){
+    const char=seed.charCodeAt(i);
+    hash=((hash<<5)-hash)+char;
+    hash=hash&hash; // Convert to 32bit integer
+  }
+  
+  const idx=Math.abs(hash)%DAILY_QUESTION_POOL.length;
+  return DAILY_QUESTION_POOL[idx];
+}
+
+function openDailyChallenge(){
+  if(state.isGuest)return;
+  const q=getDailyQuestion();
+  const modal=$("dailyModal");if(!modal)return;
+  modal.querySelector(".d-title").textContent=q.title;
+  modal.querySelector(".d-sub").textContent=`+${q.xpBonus} XP & +${q.coinBonus} 🪙 on completion!`;
+  const area=modal.querySelector("#dailyChallengeArea");area.innerHTML="";
+  const card=document.createElement("div");
+  card.className="challenge active-challenge";card.style.marginTop="14px";
+  let html=`<p style="white-space:pre-wrap;font-family:var(--mono);color:var(--text);font-size:13px;margin-bottom:12px;">${escapeHtml(q.prompt)}</p>`;
+  if(q.type==="predict"){
+    html+=`<div class="input-row"><input class="in daily-ans" placeholder="Your answer…"/><button class="btn primary daily-submit">Submit</button></div>`;
+  } else {
+    html+=`<div class="mcq">`+q.options.map((o,i)=>
+      `<div class="opt daily-opt" data-idx="${i}"><div class="key">${String.fromCharCode(65+i)}</div><div>${escapeHtml(o)}</div></div>`
+    ).join("")+`</div>`;
+  }
+  card.innerHTML=html;area.appendChild(card);
+  if(q.type==="predict"){
+    const btn=card.querySelector(".daily-submit");
+    btn.onclick=()=>{
+      const val=(card.querySelector(".daily-ans").value||"").trim().toLowerCase();
+      handleDailyResult(String(q.answer).trim().toLowerCase()===val,q,modal);
+    };
+    card.querySelector(".daily-ans").addEventListener("keydown",e=>{if(e.key==="Enter")card.querySelector(".daily-submit").click();});
+  } else {
+    card.querySelectorAll(".daily-opt").forEach(opt=>{
+      opt.onclick=()=>handleDailyResult(Number(opt.dataset.idx)===q.answerIndex,q,modal);
+    });
+  }
+  openModal("dailyModal");
+}
+
+function handleDailyResult(correct,q,modal){
+  if(correct){
+    state.xp+=q.xpBonus;
+    state.coins+=q.coinBonus;
+    onCorrect();
+    markDailyDone();
+    closeModal("dailyModal");
+    toast("🌟","Daily Complete!",`+${q.xpBonus} XP  +${q.coinBonus} 🪙!`);
+    renderTop();
+    syncBattleLogVisibility();
+    saveStateDebounced();
+  } else {
+    onWrong();
+    toast("💥","Wrong!","Try again!");
+  }
+}
 
 function setActiveTab(tabId){
   document.querySelectorAll(".tabBtn").forEach(b => b.classList.remove("active"));
@@ -4120,13 +5631,37 @@ $("btnClearLog").addEventListener("click", () => {
   toast("🧾","Cleared","Battle log wiped.");
 });
 
+// Daily Challenge button
+$("btnDailyChallenge").addEventListener("click", () => {
+  AUDIO.playClick();
+  if(state.isGuest){
+    toast("🔐","Login required","Daily challenge is available for registered users only.");
+    return;
+  }
+  if(isDailyDone()){
+    toast("✅","Already done","Come back tomorrow for the next daily challenge!");
+    return;
+  }
+  openDailyChallenge();
+});
+
+$("btnCloseDailyChallenge").addEventListener("click", () => {
+  AUDIO.playClick();
+  closeModal("dailyModal");
+});
+
 // Reset button — wipes all progress and returns to lobby screen
 $("btnReset").addEventListener("click", () => {
+  // Confirm before resetting
+  if(!confirm("⚠️ Are you sure you want to reset?\n\nCoins & completed challenges will be cleared.\nXP will be preserved.\n\nThis cannot be undone.")){
+    return;
+  }
+
   AUDIO.playClick();
   AUDIO.stopBgm();    // stop any level music
   AUDIO.stopLobby();  // stop lobby music (will restart below if logged in)
 
-  state.xp           = 0;
+  // XP is preserved after reset so progress can still be tracked.
   state.coins        = 0;
   state.power        = 50;
   state.heroHp       = state.heroHpMax;
@@ -4140,11 +5675,11 @@ $("btnReset").addEventListener("click", () => {
   if(state.isGuest){
     state.unlockedLevel = 1;
     saveGuestState();
-    toast("🧹","Guest reset","Level-1 progress reset (local).");
+    toast("🧹","Guest reset","Level-1 progress reset (local). XP preserved.");
   } else {
     state.unlockedLevel = 1;
     saveStateDebounced();
-    toast("🧹","Account reset","Progress reset and saved to Firebase.");
+    toast("🧹","Account reset","Progress reset and saved to Firebase. XP preserved.");
     // Return to lobby — restart ambient music for logged-in user
     AUDIO.playLobby();
   }
@@ -4166,6 +5701,15 @@ $("btnNextLevel").addEventListener("click", () => {
 
   if(nextId <= state.unlockedLevel) loadLevel(nextId);
   else toast("🔒","Locked","Finish current level first.");
+});
+
+$("btnToggleChallengeMode").addEventListener("click", () => {
+  AUDIO.playClick();
+  state.challengeMode = !state.challengeMode;
+  const level = LEVELS.find(l => l.id === state.currentLevel);
+  renderQuestHeader(level);
+  renderChallenges(level);
+  toast(state.challengeMode ? "🎮" : "⚔️", state.challengeMode ? "Challenge Mode ON" : "Challenge Mode OFF", state.challengeMode ? "Replay for fun! (1-2 XP per answer)" : "Back to normal mode");
 });
 
 $("btnCloseImport").addEventListener("click", () => {
@@ -4216,6 +5760,7 @@ const defaultSettings = {
   theme:       "fire", // active colour theme key
   hints:       true,  // highlight wrong MCQ option in red
   battleFx:    true,  // win/lose overlay animation
+  dailyPopupEnabled: true, // show daily challenge auto-popup after login
 };
 
 // Live settings object — mutated by the modal controls
@@ -4292,6 +5837,7 @@ function syncSettingsUI(){
   get("toggleGrid").checked    = settings.grid;
   get("toggleHints").checked   = settings.hints;
   get("toggleBattleFx").checked= settings.battleFx;
+  get("toggleDailyPopup").checked= settings.dailyPopupEnabled;
 
   document.querySelectorAll(".theme-tile").forEach(el => {
     el.classList.toggle("active", el.dataset.theme === settings.theme);
@@ -4356,6 +5902,10 @@ function initSettingsModal(){
     settings.battleFx = e.target.checked;
   });
 
+  get("toggleDailyPopup").addEventListener("change", (e) => {
+    settings.dailyPopupEnabled = e.target.checked;
+  });
+
   // Theme tiles
   document.querySelectorAll(".theme-tile").forEach(tile => {
     tile.addEventListener("click", () => {
@@ -4399,6 +5949,8 @@ function boot(){
   state.unlockedLevel = 1;
   loadGuestState();   // restore any previous guest progress
   loadSettings();     // restore saved settings (theme, volumes…)
+
+  updateStreakUI();   // initialize streak display
 
   renderTop();
   renderLevels();

@@ -182,6 +182,7 @@ def init_db():
             power INTEGER DEFAULT 50,
             unlocked_level INTEGER DEFAULT 1,
             completed TEXT DEFAULT '',
+            daily_challenge_done TEXT DEFAULT '',
             FOREIGN KEY(user_id) REFERENCES users(id)
         )
         """
@@ -210,28 +211,33 @@ def get_user_progress(user_id):
             "power": 50,
             "unlocked_level": 1,
             "completed": [],
+            "daily_challenge_done": "",
         }
 
     completed = row["completed"].split(",") if row["completed"] else []
+    daily_done = row["daily_challenge_done"] if "daily_challenge_done" in row.keys() else ""
+    
     return {
         "xp": row["xp"],
         "coins": row["coins"],
         "power": row["power"],
         "unlocked_level": row["unlocked_level"],
         "completed": completed,
+        "daily_challenge_done": daily_done,
     }
 
 
 def save_user_progress(user_id, progress):
     conn = get_db()
     completed_str = ",".join(progress.get("completed", []))
+    daily_done = progress.get("daily_challenge_done", "")
 
     existing = conn.execute("SELECT user_id FROM progress WHERE user_id = ?", (user_id,)).fetchone()
     if existing:
         conn.execute(
             """
             UPDATE progress
-            SET xp = ?, coins = ?, power = ?, unlocked_level = ?, completed = ?
+            SET xp = ?, coins = ?, power = ?, unlocked_level = ?, completed = ?, daily_challenge_done = ?
             WHERE user_id = ?
             """,
             (
@@ -240,14 +246,15 @@ def save_user_progress(user_id, progress):
                 progress["power"],
                 progress["unlocked_level"],
                 completed_str,
+                daily_done,
                 user_id,
             ),
         )
     else:
         conn.execute(
             """
-            INSERT INTO progress (user_id, xp, coins, power, unlocked_level, completed)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO progress (user_id, xp, coins, power, unlocked_level, completed, daily_challenge_done)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 user_id,
@@ -256,6 +263,7 @@ def save_user_progress(user_id, progress):
                 progress["power"],
                 progress["unlocked_level"],
                 completed_str,
+                daily_done,
             ),
         )
 
@@ -325,6 +333,48 @@ def api_game_data():
             "is_guest": True,
             "profile": {"name": "Guest", "email": "", "phone": ""},
             "progress": guest_progress(),
+            "levels": LEVELS,
+        }
+    )
+
+
+@app.route("/api/bootstrap")
+def api_bootstrap():
+    user = current_user()
+    if user:
+        progress = get_user_progress(user["id"])
+        return jsonify(
+            {
+                "user": {
+                    "logged_in": True,
+                    "profile": {
+                        "name": user["name"],
+                        "email": user["email"],
+                        "phone": user["phone"] or "",
+                    },
+                    "xp": progress["xp"],
+                    "coins": progress["coins"],
+                    "power": progress["power"],
+                    "unlocked_level": progress["unlocked_level"],
+                    "completed": progress["completed"],
+                    "daily_challenge_done": progress.get("daily_challenge_done", ""),
+                },
+                "levels": LEVELS,
+            }
+        )
+
+    return jsonify(
+        {
+            "user": {
+                "logged_in": False,
+                "profile": {"name": "Guest", "email": "", "phone": ""},
+                "xp": 0,
+                "coins": 0,
+                "power": 50,
+                "unlocked_level": 1,
+                "completed": [],
+                "daily_challenge_done": "",
+            },
             "levels": LEVELS,
         }
     )
